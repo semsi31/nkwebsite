@@ -1,112 +1,87 @@
-import Link from "next/link";
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { createContactMessageAction } from "@/app/iletisim/actions";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { whatsappUrl } from "@/lib/contact";
-import { getSiteSettings } from "@/lib/supabase/siteSettings";
-import type { SiteSettings } from "@/types/siteSettings";
 
-const contactWhatsappMessage = "Merhaba, endüstriyel temizlik ürünleri hakkında bilgi almak istiyorum.";
-
-function createContactItems(settings: SiteSettings) {
-  return [
-    {
+const contactItems: Array<{
+  title: string;
+  value: string;
+  text: string;
+  actionText: string;
+  href: string;
+  Icon: LucideIcon;
+  iconClassName: string;
+  buttonClassName: string;
+  external?: boolean;
+}> = [
+  {
     title: "Telefon",
-    value: settings.phone,
-    text: "Kurumsal ürün talepleri ve ürün danışmanlığı için telefonla bilgi alın."
+    value: "0534 304 11 31",
+    text: "Ürün bilgisi ve kurumsal tedarik talepleriniz için bizi arayabilirsiniz.",
+    actionText: "Telefonla ara",
+    href: "tel:05343041131",
+    Icon: Phone,
+    iconClassName: "bg-cyan-50 text-cyan-700",
+    buttonClassName: "bg-slate-900 hover:bg-slate-800"
   },
   {
     title: "WhatsApp",
-    value: settings.whatsapp_phone ?? settings.phone,
-    text: "Ürün grupları, katalog ve toplu alım talepleriniz için WhatsApp üzerinden hızlıca iletişime geçin."
+    value: "0534 304 11 31",
+    text: "Ürün grupları, katalog ve toplu alım talepleriniz için WhatsApp üzerinden hızlıca iletişime geçebilirsiniz.",
+    actionText: "WhatsApp ile iletişime geç",
+    href: "https://wa.me/905343041131",
+    Icon: MessageCircle,
+    iconClassName: "bg-emerald-50 text-emerald-600",
+    buttonClassName: "bg-emerald-500 hover:bg-emerald-600",
+    external: true
   },
   {
     title: "E-posta",
-    value: settings.email,
-    text: "Ürün ve teklif taleplerinizi e-posta üzerinden de iletebilirsiniz."
-  },
-  {
-    title: "Adres",
-    value: settings.address,
-    text: "Firma adresi ve harita bağlantısı ayarlar sayfasından yönetilir."
+    value: "nk.hijyen@hotmail.com",
+    text: "Ürün ve teklif taleplerinizi e-posta üzerinden bize iletebilirsiniz.",
+    actionText: "Mail gönder",
+    href: "mailto:nk.hijyen@hotmail.com",
+    Icon: Mail,
+    iconClassName: "bg-cyan-50 text-cyan-700",
+    buttonClassName: "bg-cyan-600 hover:bg-cyan-700"
   }
-  ];
-}
-
-async function loadSiteSettings(): Promise<SiteSettings> {
-  try {
-    return await getSiteSettings();
-  } catch {
-    return {
-      id: null,
-      phone: null,
-      whatsapp_phone: null,
-      email: null,
-      address: null,
-      google_maps_url: null,
-      instagram_url: null,
-      updated_at: null
-    };
-  }
-}
+];
 
 export default async function ContactPage() {
-  const settings = await loadSiteSettings();
-  const contactItems = createContactItems(settings);
-
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="rounded-[2rem] border border-white bg-white/90 p-8 shadow-lg shadow-slate-200/70 md:p-10">
-        <p className="text-sm font-semibold uppercase tracking-wide text-cyan-700">İletişim</p>
-        <h1 className="mt-3 max-w-4xl text-3xl font-bold text-slate-950 md:text-5xl">
-          Ürün bilgisi, teklif ve kurumsal tedarik talepleri için iletişime geçin
-        </h1>
-        <p className="mt-4 max-w-3xl leading-8 text-slate-600">
-          Endüstriyel temizlik ürünleri, hijyen çözümleri, dijital katalog ve toplu ürün talepleriniz için NK Hijyen ile iletişim kurabilirsiniz.
-        </p>
-      </div>
+    <section className="py-10 sm:py-12">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {contactItems.map((item) => {
+            const Icon = item.Icon;
 
-      <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {contactItems.map((item) => item.value ? (
-          <article className="rounded-3xl border border-gray-100 bg-white/90 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl" key={item.title}>
-            <p className="text-sm font-semibold uppercase tracking-wide text-cyan-700">{item.title}</p>
-            <p className="mt-3 text-lg font-bold text-slate-950">{item.value}</p>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{item.text}</p>
-          </article>
-        ) : null)}
-      </div>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="rounded-[2rem] bg-slate-950 p-8 text-white shadow-2xl shadow-slate-300/70">
-          <p className="text-sm font-semibold uppercase tracking-wide text-cyan-200">İletişim CTA</p>
-          <h2 className="mt-3 text-2xl font-bold">Ürün talebinizi iletin</h2>
-          <p className="mt-3 leading-7 text-cyan-50/80">
-            Kullanım alanınızı ve ihtiyaç duyduğunuz ürün grubunu paylaşarak teklif veya ürün bilgisi talep edebilirsiniz.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              className="rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-400"
-              href={whatsappUrl(settings.whatsapp_phone, contactWhatsappMessage)}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              WhatsApp ile İletişime Geç
-            </a>
-            <Link className="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/20" href="/katalog">
-              Kataloğu Gör
-            </Link>
-            {settings.google_maps_url ? (
-              <a
-                className="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/20"
-                href={settings.google_maps_url}
-                rel="noopener noreferrer"
-                target="_blank"
+            return (
+              <article
+                className="flex h-full min-h-[260px] flex-col rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md md:p-8"
+                key={item.title}
               >
-                Haritada Gör
-              </a>
-            ) : null}
-          </div>
+                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.iconClassName}`}>
+                  <Icon aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
+                </div>
+                <p className="mt-6 text-sm font-semibold tracking-wide text-cyan-700">{item.title}</p>
+                <p className="mt-3 text-xl font-bold text-slate-950">{item.value}</p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{item.text}</p>
+                <a
+                  className={`mt-auto inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white transition ${item.buttonClassName}`}
+                  href={item.href}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                  target={item.external ? "_blank" : undefined}
+                >
+                  {item.actionText}
+                </a>
+              </article>
+            );
+          })}
         </div>
-        <ContactForm onSubmit={createContactMessageAction} />
+
+        <div className="mx-auto mt-10 max-w-3xl">
+          <ContactForm onSubmit={createContactMessageAction} />
+        </div>
       </div>
     </section>
   );

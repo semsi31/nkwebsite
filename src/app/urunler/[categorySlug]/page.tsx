@@ -94,7 +94,6 @@ export default async function CategoryProductsPage({ params }: CategoryProductsP
 
       <ProductGrid
         categoryNames={categoryNames}
-        emptyMessage="Bu kategoride gösterilecek aktif ürün bulunamadı."
         products={products}
       />
     </section>

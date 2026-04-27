@@ -25,8 +25,8 @@ export function ProductDetail({
   return (
     <div className="space-y-8">
       <article className="grid gap-7 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-        <div className="overflow-hidden rounded-[1.75rem] border border-slate-100 bg-white p-3 shadow-xl shadow-slate-200/70">
-          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-slate-100 via-white to-cyan-50 p-6">
+        <div className="overflow-hidden rounded-[1.75rem] border border-gray-200 bg-gray-50 p-3 shadow-sm">
+          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-gray-50 via-white to-cyan-50 p-6">
             <SafeImage
               alt={product.name}
               className="h-full w-full object-contain"
@@ -52,7 +52,7 @@ export function ProductDetail({
           <p className="mt-8 inline-flex rounded-full bg-cyan-50 px-4 py-2 text-sm font-semibold text-cyan-800">
             {categoryName ?? "Kategori"}
           </p>
-          <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-950 md:text-5xl">
+          <h1 className="mt-5 max-w-2xl text-2xl font-semibold leading-tight tracking-tight text-slate-950 md:text-3xl">
             {product.name}
           </h1>
           {description ? (
@@ -61,26 +61,32 @@ export function ProductDetail({
             </div>
           ) : null}
 
-          <div className="mt-7 rounded-[1.5rem] border border-slate-200 bg-slate-950 p-5 text-white">
-            <h2 className="text-lg font-bold">Bilgi ve teklif alın</h2>
-            <p className="mt-3 text-sm leading-6 text-cyan-50/85">
+          <div className="mt-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950">Bilgi ve teklif alın</h2>
+            <p className="mt-3 text-sm leading-6 text-gray-500">
               Bu ürün hakkında detaylı bilgi almak için bizimle iletişime geçebilirsiniz.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-4">
               <a
-                className="rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-400"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-medium text-white shadow-sm shadow-teal-900/10 transition hover:bg-teal-700"
                 href={whatsappUrl(whatsappPhone, productWhatsappMessage)}
                 rel="noopener noreferrer"
                 target="_blank"
               >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+                </svg>
                 WhatsApp / İletişim
               </a>
-              <Link
-                className="rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
-                href="/katalog"
-              >
-                Kataloğu İncele
-              </Link>
             </div>
           </div>
         </div>

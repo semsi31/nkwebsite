@@ -24,8 +24,15 @@ function getCategoryNames(categories: Category[]): Record<string, string> {
   return Object.fromEntries(categories.map((category) => [category.id, category.name]));
 }
 
+function filterProductsByActiveCategories(products: Product[], categories: Category[]): Product[] {
+  const activeCategoryIds = new Set(categories.map((category) => category.id));
+
+  return products.filter((product) => activeCategoryIds.has(product.category_id));
+}
+
 export default async function ProductsPage() {
   const { products, categories } = await loadProductsPageData();
+  const visibleProducts = filterProductsByActiveCategories(products, categories);
 
   return (
     <section className="px-4 py-10 sm:px-6 lg:px-8">
@@ -42,26 +49,14 @@ export default async function ProductsPage() {
       </div>
 
       <div className="mx-auto mb-8 max-w-7xl rounded-[2rem] border border-white bg-white/90 p-4 shadow-lg shadow-slate-200/60 md:p-5">
-        <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div className="mb-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-wide text-cyan-700">Kategoriye göre incele</p>
             <p className="mt-1 text-sm text-slate-500">Aktif kategorilerden birini seçerek ilgili ürünlere geçin.</p>
           </div>
-          <Link
-            className="inline-flex w-fit rounded-full bg-slate-950 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800"
-            href="/katalog"
-          >
-            Kataloğu Gör
-          </Link>
         </div>
         {categories.length > 0 ? (
           <div className="flex gap-2 overflow-x-auto pb-2">
-            <Link
-              className="shrink-0 rounded-full bg-cyan-700 px-4 py-2 text-sm font-bold text-white shadow-sm"
-              href="/urunler"
-            >
-              Tüm Ürünler
-            </Link>
             {categories.map((category) => (
               <Link
                 className="shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-cyan-300 hover:bg-cyan-50 hover:text-cyan-800"
@@ -75,7 +70,7 @@ export default async function ProductsPage() {
         ) : null}
       </div>
 
-      <ProductGrid categoryNames={getCategoryNames(categories)} products={products} />
+      <ProductGrid categoryNames={getCategoryNames(categories)} products={visibleProducts} />
     </section>
   );
 }

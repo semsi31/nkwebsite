@@ -11,6 +11,7 @@ body {
     linear-gradient(180deg, #f8fafc 0%, var(--background) 42%, #eefdf8 100%);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
 }
 
 @keyframes catalog-fade-in {
@@ -22,5 +23,75 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes catalog-page-turn-next {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(-178deg);
+  }
+}
+
+@keyframes catalog-page-turn-prev {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(178deg);
+  }
+}
+
+.catalog-mobile-page-stage {
+  perspective: 1600px;
+  transform-style: preserve-3d;
+}
+
+.catalog-mobile-page-layer {
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.catalog-mobile-page-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.catalog-mobile-page-layer--turning-next {
+  animation: catalog-page-turn-next 950ms ease-in-out forwards;
+  transform-origin: left center;
+  z-index: 2;
+}
+
+.catalog-mobile-page-layer--turning-prev {
+  animation: catalog-page-turn-prev 950ms ease-in-out forwards;
+  transform-origin: right center;
+  z-index: 2;
+}
+
+.catalog-mobile-page-layer--turning-next::after,
+.catalog-mobile-page-layer--turning-prev::after {
+  animation: catalog-page-turn-shadow 950ms ease-in-out forwards;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.16), transparent 42%, rgba(15, 23, 42, 0.28));
+}
+
+@keyframes catalog-page-turn-shadow {
+  0% {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }

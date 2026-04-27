@@ -1,86 +1,67 @@
-import { phoneHref, whatsappUrl } from "@/lib/contact";
-import { getSiteSettings } from "@/lib/supabase/siteSettings";
-import type { SiteSettings } from "@/types/siteSettings";
+import { BriefcaseBusiness, Factory, Sparkles, Utensils } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-const servicesWhatsappMessage = "Merhaba, endüstriyel temizlik ürünleri hakkında bilgi almak istiyorum.";
-
-async function loadSiteSettings(): Promise<SiteSettings | null> {
-  try {
-    return await getSiteSettings();
-  } catch {
-    return null;
-  }
-}
-
-const services = [
+const services: Array<{
+  title: string;
+  text: string;
+  Icon: LucideIcon;
+}> = [
   {
-    title: "Endüstriyel temizlik ürün tedariği",
-    text: "İşletme, kurum ve yoğun kullanımlı alanların temizlik ve hijyen ürün ihtiyaçları için kategori bazlı ürün tedariği."
+    title: "İşletmelere uygun ürün tedariği",
+    text: "Kafe, restoran, otel, ofis ve kurumların günlük kullanımına uygun temizlik, hijyen ve sarf ürünlerini kategori bazlı sunuyoruz.",
+    Icon: BriefcaseBusiness
   },
   {
-    title: "Kurumsal ürün danışmanlığı",
-    text: "Otel, restoran, okul, fabrika ve iş yerleri için kullanım alanına uygun ürün gruplarını belirleme desteği."
+    title: "Kullanım alanına göre ürün seçimi",
+    text: "Mutfak, lavabo, zemin, ortak alan, oda temizliği veya personel kullanımı için ihtiyaca uygun ürün gruplarını belirlemenize yardımcı oluyoruz.",
+    Icon: Utensils
   },
   {
-    title: "Toplu ürün tedariki",
-    text: "Düzenli ürün ihtiyacı olan kurumsal müşteriler için toplu alım taleplerini iletişim üzerinden değerlendirme."
+    title: "Toplu ve düzenli ürün ihtiyacı",
+    text: "Düzenli tüketimi olan işletmeler için çöp poşeti, kağıt ürünleri, deterjan, kova ve yardımcı temizlik ekipmanları gibi ürünlerde pratik tedarik desteği sağlıyoruz.",
+    Icon: Factory
   },
   {
-    title: "İhtiyaca uygun ürün yönlendirmesi",
-    text: "Kullanım alanınızı ve tüketim yoğunluğunu değerlendirerek uygun ürün gruplarını birlikte belirleme."
+    title: "Sektöre göre çözüm yaklaşımı",
+    text: "Otel, restoran, okul, fabrika, poliklinik, site yönetimi ve benzeri alanlarda kullanılan ürün gruplarını daha anlaşılır şekilde sunuyoruz.",
+    Icon: Sparkles
   }
 ];
 
 export default async function ServicesPage() {
-  const siteSettings = await loadSiteSettings();
-
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="rounded-[2rem] border border-white bg-white/90 p-8 shadow-lg shadow-slate-200/70 md:p-10">
-        <p className="text-sm font-semibold uppercase tracking-wide text-cyan-700">Hizmetlerimiz</p>
-        <h1 className="mt-3 max-w-4xl text-3xl font-bold text-slate-950 md:text-5xl">
-          Kurumsal müşteriler için endüstriyel temizlik ürünü tedariği
-        </h1>
-        <p className="mt-4 max-w-3xl leading-8 text-slate-600">
-          NK Hijyen, Gaziantep ve çevresindeki işletmelerin temizlik, hijyen ve sarf ürün ihtiyaçlarını ürün odaklı, anlaşılır ve kurumsal bir yaklaşımla sunar.
-        </p>
-      </div>
-
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
-        {services.map((item) => (
-          <article className="rounded-3xl border border-gray-100 bg-white/90 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl" key={item.title}>
-            <div className="mb-5 h-2 w-16 rounded-full bg-cyan-500" />
-            <h2 className="text-xl font-bold text-slate-950">{item.title}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              {item.text}
-            </p>
-          </article>
-        ))}
-      </div>
-
-      <div className="mt-8 rounded-[2rem] bg-slate-950 p-8 text-white shadow-2xl shadow-slate-300/70 md:p-10">
-        <h2 className="max-w-3xl text-2xl font-bold md:text-3xl">
-          Kurumsal temizlik ihtiyaçlarınız için bizimle iletişime geçin
-        </h2>
-        <p className="mt-3 max-w-2xl leading-7 text-cyan-50/80">
-          İşletmenize en uygun ürün gruplarını birlikte belirleyelim.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            className="rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-400"
-            href={whatsappUrl(siteSettings?.whatsapp_phone, servicesWhatsappMessage)}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            WhatsApp ile iletişime geç
-          </a>
-          <a
-            className="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/20"
-            href={phoneHref(siteSettings?.phone)}
-          >
-            Telefonla ara
-          </a>
+    <section className="bg-gradient-to-b from-white via-slate-50 to-slate-100 py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="w-full rounded-[2rem] border border-white/70 bg-gradient-to-br from-white via-cyan-50/40 to-emerald-50/40 p-10 shadow-sm md:p-12">
+          <p className="inline-flex rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold text-cyan-700">Hizmetlerimiz</p>
+          <h1 className="mt-4 max-w-4xl text-4xl font-semibold tracking-tight text-slate-950 md:text-5xl">
+            İşletmenize uygun temizlik ve hijyen ürünleri
+          </h1>
+          <p className="mt-5 max-w-3xl leading-8 text-slate-600">
+            NK Hijyen olarak kafe, restoran, otel, okul, ofis, fabrika, poliklinik ve benzeri işletmelerin günlük temizlik ihtiyaçlarına uygun ürün grupları sunuyoruz.
+          </p>
         </div>
+
+      <div className="mt-8 grid gap-8 md:grid-cols-2">
+        {services.map((item) => {
+          const Icon = item.Icon;
+
+          return (
+            <article
+              className="group relative overflow-hidden rounded-3xl border border-white/60 bg-white/80 p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] backdrop-blur-sm transition-all duration-300 after:absolute after:left-0 after:right-0 after:top-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-cyan-200 after:to-transparent after:opacity-60 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(0,0,0,0.08)]"
+              key={item.title}
+            >
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-100 to-emerald-100 text-cyan-700 shadow-inner transition-transform duration-300 group-hover:scale-105">
+                <Icon aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
+              </div>
+              <h2 className="text-xl font-semibold text-slate-900 md:text-2xl">{item.title}</h2>
+              <p className="mt-2 leading-relaxed text-slate-600">
+              {item.text}
+              </p>
+            </article>
+          );
+        })}
+      </div>
       </div>
     </section>
   );

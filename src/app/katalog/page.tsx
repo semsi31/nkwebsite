@@ -26,13 +26,15 @@ async function loadCatalogData(): Promise<CatalogData> {
 function toCatalogItems(products: Product[], categories: Category[]): CatalogPageItem[] {
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
 
-  return products.map((product) => ({
-    id: product.id,
-    name: product.name,
-    shortDescription: product.description,
-    imageUrl: product.image_url,
-    categoryName: categoryNames.get(product.category_id) ?? "Kategori"
-  }));
+  return products
+    .filter((product) => categoryNames.has(product.category_id))
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      shortDescription: product.short_description,
+      imageUrl: product.image_url,
+      categoryName: categoryNames.get(product.category_id) ?? "Kategori"
+    }));
 }
 
 export default async function CatalogPageRoute() {
@@ -40,7 +42,7 @@ export default async function CatalogPageRoute() {
   const catalogItems = toCatalogItems(products, categories);
 
   return (
-    <section className="h-screen overflow-hidden">
+    <section className="h-dvh w-full max-w-full overflow-hidden overflow-x-hidden">
       <CatalogBook items={catalogItems} />
     </section>
   );

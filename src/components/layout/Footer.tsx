@@ -1,43 +1,86 @@
 import Image from "next/image";
+import Link from "next/link";
+
+const corporateLinks = [
+  { href: "/", label: "Ana Sayfa" },
+  { href: "/urunler", label: "Ürünlerimiz" },
+  { href: "/katalog", label: "Katalog" },
+  { href: "/hizmetlerimiz", label: "Hizmetlerimiz" },
+  { href: "/hakkimizda", label: "Hakkımızda" },
+  { href: "/iletisim", label: "İletişim" }
+];
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-white/70 bg-slate-950 text-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 md:grid-cols-[1.5fr_1fr_1fr]">
+    <footer className="border-t border-slate-800 bg-[#020817] text-white">
+      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-7 text-center sm:px-8 lg:grid-cols-[1.35fr_0.85fr_1.35fr] lg:gap-20 lg:text-left">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center gap-3 lg:justify-start">
             <Image
               alt="NK Hijyen"
-              className="h-10 w-10 rounded-2xl object-contain"
-              height={40}
+              className="h-12 w-12 rounded-2xl object-contain shadow-lg shadow-cyan-950"
+              height={48}
               src="/logo.jpg"
-              width={40}
+              width={48}
             />
             <span>
-              <span className="block font-semibold">NK Hijyen</span>
-              <span className="block text-xs text-slate-400">Endüstriyel temizlik ürünleri</span>
+              <span className="block text-lg font-semibold">NK Hijyen</span>
+              <span className="block text-xs text-gray-400">Endüstriyel temizlik ürünleri</span>
             </span>
           </div>
-          <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
-            Gaziantep merkezli endüstriyel temizlik ve hijyen ürünleri için kurumsal, ürün odaklı tedarik deneyimi.
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-gray-400 lg:mx-0">
+            Endüstriyel temizlik ve hijyen ürünlerinde kurumsal çözüm ortağınız.
           </p>
+          <div className="mt-3 space-y-1 text-sm text-gray-400">
+            {["Güvenilir ürünler", "Profesyonel çözümler", "Kurumsal hizmet"].map((item) => (
+              <p className="flex items-center justify-center gap-2 lg:justify-start" key={item}>
+                <span className="text-cyan-400">✔</span>
+                {item}
+              </p>
+            ))}
+          </div>
+          <div className="mt-3 flex justify-center gap-3 lg:justify-start">
+            {["in", "ig", "fb"].map((item) => (
+              <a
+                aria-label={`${item} sosyal medya`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 text-xs font-bold uppercase text-gray-400 transition duration-200 hover:border-cyan-400 hover:text-cyan-400"
+                href="#"
+                key={item}
+              >
+                {item}
+              </a>
+            ))}
+          </div>
         </div>
+
         <div>
-          <h2 className="text-sm font-semibold text-cyan-200">Kurumsal</h2>
-          <p className="mt-4 text-sm leading-6 text-slate-300">
-            Otel, restoran, okul, fabrika, iş yeri ve kurumların temizlik ürünü ihtiyaçlarına odaklanır.
-          </p>
+          <h2 className="text-sm font-semibold text-white">Kurumsal</h2>
+          <nav className="mt-3 flex flex-col gap-1.5">
+            {corporateLinks.map((link) => (
+              <Link
+                className="text-sm text-gray-400 transition duration-200 hover:translate-x-1 hover:text-cyan-400"
+                href={link.href}
+                key={link.href}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
+
         <div>
-          <h2 className="text-sm font-semibold text-cyan-200">Katalog</h2>
-          <p className="mt-4 text-sm leading-6 text-slate-300">
-            Aktif ve katalogda gösterilen ürünler public katalogda yer alır.
-          </p>
+          <h2 className="text-sm font-semibold text-white">İletişim</h2>
+          <div className="mt-3 space-y-1.5 text-sm leading-6 text-gray-400">
+            <p>📍 Göktürk Mahallesi 150150 nolu Cadde 4.Organize Sanayi Bölgesi Şehitkamil/Gaziantep</p>
+            <p>📞 0534 304 11 31</p>
+            <p>✉️ nk.hijyen@hotmail.com</p>
+          </div>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto max-w-6xl px-6 py-5 text-sm text-slate-400">
-          © {new Date().getFullYear()} NK Hijyen. Tüm hakları saklıdır.
+
+      <div className="border-t border-slate-800">
+        <div className="mx-auto max-w-7xl px-6 py-3 text-center text-sm text-gray-400 sm:px-8 lg:text-left">
+          <p>© {new Date().getFullYear()} NK Hijyen. Tüm hakları saklıdır.</p>
         </div>
       </div>
     </footer>

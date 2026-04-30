@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type ChangeEvent, useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { type ChangeEvent, useEffect, useState, useTransition } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import type { HeroSlideActionState } from "@/app/admin/(protected)/hero-slides/actions";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { uploadHeroImage } from "@/lib/supabase/storage";
+import { replaceHeroImage, type ImageReplacement } from "@/lib/supabase/storage";
 import { heroSlideSchema, type HeroSlideFormValues } from "@/lib/validations/heroSlideSchema";
 import type { HeroSlide } from "@/types/heroSlide";
 
@@ -27,9 +27,24 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
   const [imagePreview, setImagePreview] = useState<string | null>(
     heroSlide?.background_image_url ?? null
   );
+  const [pendingReplacement, setPendingReplacement] = useState<ImageReplacement | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!imagePreview?.startsWith("blob:")) {
+      return;
+    }
+
+    const blobUrl = imagePreview;
+
+    return () => {
+      URL.revokeObjectURL(blobUrl);
+    };
+  }, [imagePreview]);
   const {
+    clearErrors,
+    control,
     formState: { errors },
     handleSubmit,
     register,
@@ -46,6 +61,10 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
     }
   });
 
+  const backgroundUrlValue = useWatch({ control, name: "background_image_url" });
+  const showBackgroundImageError =
+    Boolean(errors.background_image_url) && !String(backgroundUrlValue ?? "").trim();
+
   async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
 
@@ -54,13 +73,19 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
     }
 
     setFormMessage(null);
+    clearErrors("background_image_url");
     setImagePreview(URL.createObjectURL(file));
     setIsUploadingImage(true);
 
     try {
-      const publicUrl = await uploadHeroImage(file);
-      setValue("background_image_url", publicUrl, { shouldDirty: true, shouldValidate: true });
-      setImagePreview(publicUrl);
+      if (pendingReplacement) {
+        await pendingReplacement.rollbackNewImage();
+      }
+
+      const replacement = await replaceHeroImage(file, heroSlide?.background_image_url);
+      setPendingReplacement(replacement);
+      setValue("background_image_url", replacement.publicUrl, { shouldDirty: true, shouldValidate: true });
+      setImagePreview(replacement.publicUrl);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Slider görseli yüklenemedi.";
       setValue("background_image_url", "", { shouldDirty: true, shouldValidate: true });
@@ -75,12 +100,17 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
     setFormMessage(null);
 
     startTransition(async () => {
+      const currentReplacement = pendingReplacement;
       const result = await onSubmit(values);
 
       if (!result.success) {
+        clearErrors("background_image_url");
         setFormMessage(result.message);
         return;
       }
+
+      await currentReplacement?.deleteOldImage();
+      setPendingReplacement(null);
 
       if (!heroSlide) {
         reset({
@@ -95,6 +125,17 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
 
       onSuccess?.(result.message);
     });
+  }
+
+  async function handleCancel() {
+    await pendingReplacement?.rollbackNewImage();
+    setPendingReplacement(null);
+    setValue("background_image_url", heroSlide?.background_image_url ?? "", {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+    setImagePreview(heroSlide?.background_image_url ?? null);
+    onCancel?.();
   }
 
   return (
@@ -152,8 +193,8 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
             type="file"
           />
           {isUploadingImage ? <p className="mt-2 text-xs text-cyan-700">Görsel yükleniyor...</p> : null}
-          {errors.background_image_url ? (
-            <p className="mt-1 text-xs text-red-700">{errors.background_image_url.message}</p>
+          {showBackgroundImageError ? (
+            <p className="mt-1 text-xs text-red-700">{errors.background_image_url?.message}</p>
           ) : null}
         </div>
       </section>
@@ -188,7 +229,7 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
         {onCancel ? (
           <button
             className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            onClick={onCancel}
+            onClick={handleCancel}
             type="button"
           >
             Vazgeç

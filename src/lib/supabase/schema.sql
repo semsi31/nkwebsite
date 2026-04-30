@@ -47,6 +47,45 @@ create table if not exists public.hero_slides (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.services (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  slug text not null unique,
+  short_description text,
+  description text,
+  image_url text,
+  icon_name text,
+  sort_order integer not null default 1,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+with ordered_services as (
+  select id, row_number() over (order by sort_order asc, created_at asc) as normalized_sort_order
+  from public.services
+)
+update public.services
+set sort_order = ordered_services.normalized_sort_order
+from ordered_services
+where public.services.id = ordered_services.id;
+
+alter table if exists public.services
+alter column sort_order set default 1;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'services_sort_order_positive_chk'
+  ) then
+    alter table public.services
+    add constraint services_sort_order_positive_chk check (sort_order >= 1);
+  end if;
+end
+$$;
+
 create table if not exists public.site_settings (
   id uuid primary key default gen_random_uuid(),
   phone text,
@@ -54,9 +93,17 @@ create table if not exists public.site_settings (
   email text,
   address text,
   google_maps_url text,
+  google_maps_embed_url text,
   instagram_url text,
+  logo_url text,
   updated_at timestamptz not null default now()
 );
+
+alter table if exists public.site_settings
+add column if not exists google_maps_embed_url text;
+
+alter table if exists public.site_settings
+add column if not exists logo_url text;
 
 create table if not exists public.contact_messages (
   id uuid primary key default gen_random_uuid(),
@@ -68,6 +115,30 @@ create table if not exists public.contact_messages (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.about_page (
+  id uuid primary key default gen_random_uuid(),
+  eyebrow text,
+  title text not null,
+  subtitle text,
+  main_title text,
+  main_description text,
+  image_url text,
+  image_alt text,
+  highlight_title text,
+  highlight_description text,
+  feature_1_title text,
+  feature_1_description text,
+  feature_2_title text,
+  feature_2_description text,
+  feature_3_title text,
+  feature_3_description text,
+  feature_4_title text,
+  feature_4_description text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create index if not exists categories_is_active_idx on public.categories(is_active);
 create index if not exists categories_sort_order_idx on public.categories(sort_order);
 create index if not exists products_category_id_idx on public.products(category_id);
@@ -76,9 +147,14 @@ create index if not exists products_show_in_catalog_idx on public.products(show_
 create index if not exists products_sort_order_idx on public.products(sort_order);
 create index if not exists hero_slides_is_active_idx on public.hero_slides(is_active);
 create index if not exists hero_slides_sort_order_idx on public.hero_slides(sort_order);
+create index if not exists services_is_active_idx on public.services(is_active);
+create index if not exists services_sort_order_idx on public.services(sort_order);
+create unique index if not exists services_sort_order_unique_idx on public.services(sort_order);
 create unique index if not exists site_settings_singleton_idx on public.site_settings ((true));
 create index if not exists contact_messages_is_read_idx on public.contact_messages(is_read);
 create index if not exists contact_messages_created_at_idx on public.contact_messages(created_at);
+create index if not exists about_page_is_active_idx on public.about_page(is_active);
+create unique index if not exists about_page_singleton_idx on public.about_page ((true));
 
 create or replace function public.set_updated_at()
 returns trigger as $$
@@ -106,8 +182,25 @@ before update on public.hero_slides
 for each row
 execute function public.set_updated_at();
 
+drop trigger if exists set_services_updated_at on public.services;
+create trigger set_services_updated_at
+before update on public.services
+for each row
+execute function public.set_updated_at();
+
 drop trigger if exists set_site_settings_updated_at on public.site_settings;
 create trigger set_site_settings_updated_at
 before update on public.site_settings
 for each row
 execute function public.set_updated_at();
+
+drop trigger if exists set_about_page_updated_at on public.about_page;
+create trigger set_about_page_updated_at
+before update on public.about_page
+for each row
+execute function public.set_updated_at();
+
+-- Storage delete cleanup note:
+-- Admin image replacement deletes old files from these public buckets after the DB update succeeds:
+-- site-assets (logos/, about/), service-images, product-images, category-images, hero-images.
+-- Ensure authenticated admin users have storage.objects delete permission for these buckets.

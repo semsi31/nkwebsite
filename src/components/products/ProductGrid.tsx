@@ -16,7 +16,7 @@ export function ProductGrid({
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mx-auto grid max-w-7xl auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
       {products.map((product) => (
         <ProductCard
           categoryName={categoryNames[product.category_id] ?? "Ürün"}

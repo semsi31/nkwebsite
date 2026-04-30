@@ -6,11 +6,18 @@ import {
   normalizedSiteSettingsSchema,
   type SiteSettingsFormValues
 } from "@/lib/validations/siteSettingsSchema";
+import type { SiteSettings } from "@/types/siteSettings";
 
-export type SiteSettingsActionState = {
-  success: boolean;
-  message: string;
-};
+export type SiteSettingsActionState =
+  | {
+      success: true;
+      message: string;
+      settings: SiteSettings;
+    }
+  | {
+      success: false;
+      message: string;
+    };
 
 const VALIDATION_ERROR_MESSAGE = "Lütfen ayar bilgilerini kontrol edin.";
 const SAVE_ERROR_MESSAGE = "Site ayarları kaydedilemedi.";
@@ -25,13 +32,15 @@ export async function updateSiteSettingsAction(
   }
 
   try {
-    await updateSiteSettings(parsed.data);
+    const settings = await updateSiteSettings(parsed.data);
+
     revalidatePath("/admin/settings");
-    revalidatePath("/");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     revalidatePath("/iletisim");
     revalidatePath("/katalog");
 
-    return { success: true, message: "Site ayarları başarıyla güncellendi." };
+    return { success: true, message: "Ayarlar kaydedildi", settings };
   } catch {
     return { success: false, message: SAVE_ERROR_MESSAGE };
   }

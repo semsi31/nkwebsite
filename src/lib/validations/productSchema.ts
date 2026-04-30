@@ -42,7 +42,7 @@ function createShortDescription(description: string): string | null {
 export const normalizedProductSchema = productSchema.transform((data) => ({
   category_id: data.category_id,
   name: data.name,
-  slug: data.slug ? slugify(data.slug) : slugify(data.name),
+  slug: slugify(data.name),
   short_description: createShortDescription(data.description),
   description: data.description,
   image_url: data.image_url,

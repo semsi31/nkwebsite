@@ -53,9 +53,6 @@ export default async function HomePage() {
               <h2 className="mt-3 text-3xl font-bold text-slate-950 md:text-4xl">
                 Endüstriyel kullanım için seçili aktif ürünler
               </h2>
-              <p className="mt-4 leading-7 text-slate-600">
-                Ürün kartları görsel, kategori, ürün adı ve varsa kısa açıklama bilgisiyle listelenir.
-              </p>
             </div>
             <Link
               className="inline-flex w-fit rounded-full bg-slate-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"

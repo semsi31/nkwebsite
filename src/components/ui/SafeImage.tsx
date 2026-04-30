@@ -7,18 +7,21 @@ type SafeImageProps = {
   alt: string;
   className?: string;
   fallbackClassName?: string;
+  /** Boş veya hata durumunda gösterilecek kısa metin (varsayılan NK) */
+  fallbackText?: string;
 };
 
 export function SafeImage({
   src,
   alt,
   className = "h-full w-full object-cover",
-  fallbackClassName = "flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-sm font-bold text-cyan-700 shadow-sm"
+  fallbackClassName = "flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-sm font-bold text-cyan-700 shadow-sm",
+  fallbackText = "NK"
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
 
   if (!src || hasError) {
-    return <div className={fallbackClassName}>NK</div>;
+    return <div className={fallbackClassName}>{fallbackText}</div>;
   }
 
   return (

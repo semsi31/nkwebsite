@@ -25,9 +25,6 @@ export function CatalogPreviewCard() {
       >
         <div className="pointer-events-none absolute -inset-8 rounded-[2.8rem] bg-cyan-400/20 blur-3xl transition duration-200 group-hover:bg-cyan-300/30" />
         <div className="pointer-events-none absolute -bottom-10 left-8 right-8 h-16 rounded-full bg-slate-950/75 blur-2xl transition duration-200 group-hover:bg-cyan-950/80" />
-        <div className="pointer-events-none absolute -right-3 -top-4 z-30 rounded-full border border-cyan-100/25 bg-slate-950/75 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-cyan-100 shadow-lg shadow-cyan-950/30 backdrop-blur">
-          İNTERAKTİF FLIPBOOK
-        </div>
         <Link
           className="relative block overflow-hidden rounded-[2rem] bg-[linear-gradient(145deg,rgba(255,255,255,0.96),rgba(229,249,246,0.9)_54%,rgba(207,238,255,0.88))] p-2 shadow-2xl shadow-cyan-950/55 transition duration-200 group-hover:shadow-cyan-900/70"
           href="/katalog"

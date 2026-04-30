@@ -7,6 +7,7 @@ import {
   deleteCategory,
   updateCategory
 } from "@/lib/supabase/categories";
+import { ensureUniqueCategorySlug } from "@/lib/supabase/slugUniqueness";
 import { normalizedCategorySchema, type CategoryFormValues } from "@/lib/validations/categorySchema";
 
 export type CategoryActionState = {
@@ -34,6 +35,7 @@ export async function createCategoryAction(
   }
 
   try {
+    await ensureUniqueCategorySlug(parsed.data.slug);
     await createCategory(parsed.data);
     revalidatePath("/admin/categories");
     revalidatePath("/urunler");
@@ -55,6 +57,7 @@ export async function updateCategoryAction(
   }
 
   try {
+    await ensureUniqueCategorySlug(parsed.data.slug, id);
     await updateCategory(id, parsed.data);
     revalidatePath("/admin/categories");
     revalidatePath("/urunler");

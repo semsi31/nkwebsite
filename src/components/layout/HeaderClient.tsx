@@ -1,13 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MobileMenu } from "@/components/layout/MobileMenu";
+import { SiteLogo } from "@/components/common/SiteLogo";
 import type { Category } from "@/types/category";
 
 type HeaderClientProps = {
   categories: Category[];
+  logoUrl?: string | null;
+  phone?: string | null;
+  whatsappPhone?: string | null;
 };
 
 const navItems = [
@@ -17,12 +20,16 @@ const navItems = [
   { href: "/iletisim", label: "İletişim" }
 ];
 
-export function HeaderClient({ categories }: HeaderClientProps) {
-  const pathname = usePathname();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const headerShellClass = "fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8";
+const headerCardClass =
+  "mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-[1.75rem] border border-white/70 bg-white/95 px-4 py-3 shadow-2xl shadow-slate-950/15 backdrop-blur-xl sm:gap-5 sm:rounded-full sm:px-6 lg:px-7";
+const logoClass =
+  "flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-white text-xs font-bold text-cyan-700 shadow-lg shadow-cyan-700/20 sm:h-14 sm:w-14";
+
+export function HeaderClient({ categories, logoUrl, phone, whatsappPhone }: HeaderClientProps) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
   const dropdownRef = useRef<HTMLLIElement>(null);
-  const isHomePage = pathname === "/";
 
   useEffect(() => {
     function closeOnOutsideClick(event: MouseEvent) {
@@ -36,62 +43,49 @@ export function HeaderClient({ categories }: HeaderClientProps) {
     return () => document.removeEventListener("mousedown", closeOnOutsideClick);
   }, []);
 
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false);
+  }, []);
+
   function closeMenus() {
-    setIsMenuOpen(false);
+    setIsMobileMenuOpen(false);
     setIsProductsOpen(false);
   }
 
   return (
-    <header
-      className={
-        isHomePage
-          ? "fixed inset-x-0 top-5 z-40 px-4 sm:px-6 lg:px-8"
-          : "sticky top-0 z-40 border-b border-white/70 bg-white/90 shadow-sm shadow-slate-200/60 backdrop-blur-xl"
-      }
-    >
-      <div
-        className={`mx-auto flex items-center justify-between gap-5 ${
-          isHomePage
-            ? "max-w-6xl rounded-full border border-white/70 bg-white/95 px-5 py-3 shadow-2xl shadow-slate-950/15 backdrop-blur-xl sm:px-7"
-            : "max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8"
-        }`}
-      >
-        <Link className="flex items-center gap-3" href="/" onClick={closeMenus}>
-          <Image
-            alt="NK Hijyen"
-            className={`${isHomePage ? "h-11 w-11 sm:h-12 sm:w-12" : "h-12 w-12 sm:h-14 sm:w-14"} rounded-2xl object-cover shadow-lg shadow-cyan-700/20`}
-            height={64}
-            priority
-            src="/logo.jpg"
-            width={64}
+    <header className={headerShellClass}>
+      <div className={headerCardClass}>
+        <Link className="flex min-w-0 items-center gap-3" href="/" onClick={closeMenus}>
+          <SiteLogo
+            className={logoClass}
+            imageClassName="w-full h-full object-cover object-center scale-[1.08]"
+            logoUrl={logoUrl}
           />
-          <span>
-            <span className={`${isHomePage ? "text-lg" : "text-xl"} block font-bold tracking-tight text-slate-950`}>
+          <span className="min-w-0">
+            <span className="block truncate text-base font-bold tracking-tight text-slate-950 sm:text-lg">
               NK Hijyen
             </span>
-            <span className="block text-xs font-medium text-slate-500">
+            <span className="block truncate text-[11px] font-medium text-slate-500 sm:text-xs">
               Endüstriyel temizlik ürünleri
             </span>
           </span>
         </Link>
 
         <button
-          aria-expanded={isMenuOpen}
-          aria-label="Menüyü aç"
-          className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm md:hidden"
-          onClick={() => setIsMenuOpen((value) => !value)}
+          aria-expanded={isMobileMenuOpen}
+          aria-label={isMobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-xl font-semibold text-slate-700 shadow-sm lg:hidden"
+          onClick={() => setIsMobileMenuOpen((value) => !value)}
           type="button"
         >
-          Menü
+          {isMobileMenuOpen ? "×" : "☰"}
         </button>
 
         <nav
           aria-label="Ana menü"
-          className={`${isMenuOpen ? "block" : "hidden"} absolute left-4 right-4 ${
-            isHomePage ? "top-20" : "top-20"
-          } max-h-[calc(100vh-6rem)] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl shadow-slate-300 md:static md:block md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
+          className="hidden lg:block"
         >
-          <ul className="flex flex-col gap-2 text-sm font-semibold text-slate-700 md:flex-row md:items-center md:justify-end">
+          <ul className="flex items-center justify-end gap-2 text-sm font-semibold text-slate-700">
             <li>
               <Link
                 className="block rounded-full px-4 py-3 transition hover:bg-cyan-50 hover:text-cyan-800"
@@ -166,6 +160,13 @@ export function HeaderClient({ categories }: HeaderClientProps) {
           </ul>
         </nav>
       </div>
+      <MobileMenu
+        categories={categories}
+        isOpen={isMobileMenuOpen}
+        onClose={closeMobileMenu}
+        phone={phone}
+        whatsappPhone={whatsappPhone}
+      />
     </header>
   );
 }

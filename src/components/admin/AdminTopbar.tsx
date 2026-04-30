@@ -10,6 +10,7 @@ const pageTitles: Record<string, string> = {
   "/admin/hero-slides": "Slider",
   "/admin/categories": "Kategoriler",
   "/admin/products": "Ürünler",
+  "/admin/services": "Hizmetler",
   "/admin/messages": "Mesajlar",
   "/admin/settings": "Ayarlar"
 };

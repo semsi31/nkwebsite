@@ -12,7 +12,7 @@ export const categorySchema = z.object({
 
 export const normalizedCategorySchema = categorySchema.transform((data) => ({
   name: data.name,
-  slug: data.slug ? slugify(data.slug) : slugify(data.name),
+  slug: slugify(data.name),
   description: data.description || null,
   image_url: data.image_url || null,
   sort_order: data.sort_order,

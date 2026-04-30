@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { CategoryActionState } from "@/app/admin/(protected)/categories/actions";
 import { slugify } from "@/lib/utils/slugify";
 import { categorySchema, type CategoryFormValues } from "@/lib/validations/categorySchema";
@@ -15,6 +15,11 @@ type CategoryFormProps = {
   onCancel?: () => void;
 };
 
+type FormMessage = {
+  text: string;
+  slug?: string;
+};
+
 const inputClass =
   "mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100";
 const textareaClass =
@@ -22,11 +27,12 @@ const textareaClass =
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-slate-600";
 
 export function CategoryForm({ category, onSubmit, onSuccess, onCancel }: CategoryFormProps) {
-  const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [formMessage, setFormMessage] = useState<FormMessage | null>(null);
   const [isPending, startTransition] = useTransition();
   const {
+    clearErrors,
+    control,
     formState: { errors },
-    getValues,
     handleSubmit,
     register,
     reset,
@@ -40,23 +46,44 @@ export function CategoryForm({ category, onSubmit, onSuccess, onCancel }: Catego
       is_active: category?.is_active ?? true
     }
   });
+  const currentSlug = useWatch({ control, name: "slug" });
+  const visibleFormMessage = formMessage && (!formMessage.slug || formMessage.slug === currentSlug) ? formMessage.text : null;
+
+  function clearStaleFormErrors() {
+    setFormMessage(null);
+  }
 
   const nameField = register("name", {
     onChange(event) {
-      if (!category && !getValues("slug")) {
-        setValue("slug", slugify(event.target.value), { shouldValidate: true });
-      }
+      clearStaleFormErrors();
+      clearErrors(["name", "slug"]);
+      setValue("slug", slugify(event.target.value), { shouldDirty: true, shouldValidate: true });
+    }
+  });
+
+  const descriptionField = register("description", {
+    onChange() {
+      clearStaleFormErrors();
+      clearErrors("description");
+    }
+  });
+
+  const slugField = register("slug", {
+    onChange() {
+      clearStaleFormErrors();
+      clearErrors("slug");
     }
   });
 
   function submit(values: CategoryFormValues) {
     setFormMessage(null);
+    clearErrors();
 
     startTransition(async () => {
       const result = await onSubmit(values);
 
       if (!result.success) {
-        setFormMessage(result.message);
+        setFormMessage({ text: result.message, slug: values.slug });
         return;
       }
 
@@ -89,7 +116,8 @@ export function CategoryForm({ category, onSubmit, onSuccess, onCancel }: Catego
             <label className={labelClass} htmlFor={category ? `slug-${category.id}` : "slug"}>
               Slug
             </label>
-            <input className={inputClass} id={category ? `slug-${category.id}` : "slug"} {...register("slug")} />
+            <input className={inputClass} id={category ? `slug-${category.id}` : "slug"} readOnly {...slugField} />
+            <p className="mt-1.5 text-xs text-slate-500">Slug kategori adına göre otomatik oluşturulur.</p>
             {errors.slug ? <p className="mt-1 text-xs text-red-700">{errors.slug.message}</p> : null}
           </div>
         </div>
@@ -100,7 +128,7 @@ export function CategoryForm({ category, onSubmit, onSuccess, onCancel }: Catego
           <textarea
             className={textareaClass}
             id={category ? `description-${category.id}` : "description"}
-            {...register("description")}
+            {...descriptionField}
           />
         </div>
       </section>
@@ -113,7 +141,7 @@ export function CategoryForm({ category, onSubmit, onSuccess, onCancel }: Catego
         </label>
       </section>
 
-      {formMessage ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{formMessage}</p> : null}
+      {visibleFormMessage ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{visibleFormMessage}</p> : null}
 
       <div className="flex flex-wrap gap-2">
         <button

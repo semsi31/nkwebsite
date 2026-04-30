@@ -1,15 +1,19 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ContactMessageActionState } from "@/app/iletisim/actions";
 import type { ContactMessageFormValues } from "@/lib/validations/contactMessageSchema";
+
+type ContactMessageActionState = {
+  success: boolean;
+  message: string;
+};
 
 type ContactFormProps = {
   onSubmit: (values: ContactMessageFormValues) => Promise<ContactMessageActionState>;
 };
 
 const inputClass =
-  "mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100";
+  "mt-2 min-h-[44px] w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100";
 const labelClass = "text-sm font-semibold text-slate-700";
 
 export function ContactForm({ onSubmit }: ContactFormProps) {
@@ -41,7 +45,7 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
   }
 
   return (
-    <form className="rounded-[2rem] border border-white bg-white/90 p-6 shadow-lg shadow-slate-200/70 md:p-8">
+    <form className="rounded-[2rem] border border-white bg-white/90 p-5 shadow-lg shadow-slate-200/70 sm:p-6 md:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className={labelClass}>Ad Soyad</span>
@@ -77,7 +81,7 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
       <label className="mt-4 block">
         <span className={labelClass}>Mesaj</span>
         <textarea
-          className="mt-2 min-h-32 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100"
+          className="mt-2 min-h-32 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100 sm:min-h-40"
           name="message"
           onChange={(event) => updateField("message", event.target.value)}
           value={formValues.message}
@@ -91,7 +95,7 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
       ) : null}
 
       <button
-        className="mt-5 rounded-full bg-cyan-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-700/20 transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-5 min-h-[44px] w-full rounded-full bg-cyan-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-700/20 transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         disabled={isPending}
         onClick={handleSubmit}
         type="button"

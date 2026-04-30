@@ -13,19 +13,25 @@ export function SiteChrome({ children, footer, header }: SiteChromeProps) {
   const pathname = usePathname();
   const isAdminRoute = pathname.startsWith("/admin");
   const isImmersiveRoute = pathname === "/katalog";
+  const isHomeRoute = pathname === "/";
 
   if (isAdminRoute) {
     return <main className="min-h-screen bg-slate-100 text-slate-900">{children}</main>;
   }
 
   if (isImmersiveRoute) {
-    return <main className="h-screen overflow-hidden bg-slate-950 text-slate-900">{children}</main>;
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-900">
+        {header}
+        <main className="h-dvh overflow-hidden pt-28 sm:pt-32">{children}</main>
+      </div>
+    );
   }
 
   return (
     <div className="flex min-h-screen flex-col">
       {header}
-      <main className="flex-1">{children}</main>
+      <main className={`flex-1 ${isHomeRoute ? "" : "pt-28 sm:pt-32"}`}>{children}</main>
       {footer}
     </div>
   );

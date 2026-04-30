@@ -60,9 +60,7 @@ export function HomeHeroSlider({ slides }: HomeHeroSliderProps) {
   }
 
   return (
-    <section
-      className="relative min-h-[560px] overflow-hidden bg-slate-950 md:min-h-[620px]"
-    >
+    <section className="relative min-h-[520px] overflow-hidden bg-slate-950 md:min-h-[620px]">
       <div className="absolute inset-0 bg-[linear-gradient(135deg,#020617,#0f766e_52%,#1e40af)]" />
 
       {sliderItems.map((slide, index) => {
@@ -91,17 +89,17 @@ export function HomeHeroSlider({ slides }: HomeHeroSliderProps) {
             <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(2,6,23,0.84),rgba(15,118,110,0.48),rgba(30,64,175,0.22))]" />
             <div className="absolute inset-0 bg-slate-950/20" />
 
-            <div className="relative mx-auto flex min-h-[560px] max-w-7xl items-center px-4 py-16 sm:px-6 md:min-h-[620px] lg:px-8">
+            <div className="relative mx-auto flex min-h-[520px] max-w-7xl items-center px-4 pb-16 pt-32 sm:px-6 md:min-h-[620px] md:py-16 lg:px-8">
               <div
                 className={`w-full transition-all duration-700 ease-out ${
                   isActive ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
                 }`}
               >
                 <div className="max-w-3xl">
-                  <h1 className="text-4xl font-bold tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl">
+                  <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl">
                     {slide.title}
                   </h1>
-                  <p className="mt-6 max-w-2xl text-base leading-8 text-cyan-50 drop-shadow-lg sm:text-lg md:text-xl">
+                  <p className="mt-5 max-w-2xl text-sm leading-7 text-cyan-50 drop-shadow-lg sm:text-lg md:text-xl md:leading-8">
                     {slide.description}
                   </p>
                 </div>

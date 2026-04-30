@@ -1,21 +1,27 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { SiteLogo } from "@/components/common/SiteLogo";
 import { createClient } from "@/lib/supabase/client";
+
+type AdminSidebarProps = {
+  logoUrl?: string | null;
+};
 
 const adminNavItems = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/hero-slides", label: "Slider" },
   { href: "/admin/categories", label: "Kategoriler" },
   { href: "/admin/products", label: "Ürünler" },
+  { href: "/admin/services", label: "Hizmetler" },
+  { href: "/admin/about", label: "Hakkımızda" },
   { href: "/admin/messages", label: "Mesajlar" },
   { href: "/admin/settings", label: "Ayarlar" }
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({ logoUrl }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -33,12 +39,10 @@ export function AdminSidebar() {
   return (
     <aside className="border-b border-slate-800 bg-slate-950 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
       <div className="flex items-center gap-3 px-4 py-4">
-        <Image
-          alt="NK Hijyen"
-          className="h-10 w-10 rounded-xl object-cover shadow-lg shadow-slate-950/30"
-          height={40}
-          src="/logo.jpg"
-          width={40}
+        <SiteLogo
+          className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-slate-900 text-xs font-bold text-cyan-300 shadow-lg shadow-slate-950/30"
+          imageClassName="w-full h-full object-cover object-center scale-[1.08]"
+          logoUrl={logoUrl}
         />
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-cyan-200">Admin</p>

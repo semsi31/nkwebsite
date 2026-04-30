@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createProduct, deleteProduct, updateProduct } from "@/lib/supabase/products";
+import { ensureUniqueProductSlug } from "@/lib/supabase/slugUniqueness";
 import { normalizedProductSchema, type ProductFormValues } from "@/lib/validations/productSchema";
 
 export type ProductActionState = {
@@ -33,6 +34,7 @@ export async function createProductAction(values: ProductFormValues): Promise<Pr
   }
 
   try {
+    await ensureUniqueProductSlug(parsed.data.slug);
     await createProduct(parsed.data);
     revalidateProductPaths();
 
@@ -53,6 +55,7 @@ export async function updateProductAction(
   }
 
   try {
+    await ensureUniqueProductSlug(parsed.data.slug, id);
     await updateProduct(id, parsed.data);
     revalidateProductPaths();
 

@@ -1,7 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
+import { deleteServerImageFromPublicUrl } from "@/lib/supabase/serverStorage";
+import { CATEGORY_SLUG_CONFLICT_MESSAGE, isSlugUniqueConstraintError } from "@/lib/supabase/slugUniqueness";
 import type { CategoryInput } from "@/lib/validations/categorySchema";
 import type { Category } from "@/types/category";
 
+const CATEGORY_IMAGE_BUCKET = "category-images";
 const CATEGORY_SELECT = "id,name,slug,description,image_url,sort_order,is_active,created_at,updated_at";
 const CATEGORY_ERROR_MESSAGE = "Kategori bilgileri alınamadı.";
 export const CATEGORY_HAS_PRODUCTS_MESSAGE =
@@ -69,6 +72,10 @@ export async function createCategory(data: CategoryInput): Promise<Category> {
     .single();
 
   if (error) {
+    if (isSlugUniqueConstraintError(error)) {
+      throw new Error(CATEGORY_SLUG_CONFLICT_MESSAGE);
+    }
+
     throw new Error(CATEGORY_SAVE_ERROR_MESSAGE);
   }
 
@@ -86,6 +93,10 @@ export async function updateCategory(id: string, data: CategoryInput): Promise<C
     .single();
 
   if (error) {
+    if (isSlugUniqueConstraintError(error)) {
+      throw new Error(CATEGORY_SLUG_CONFLICT_MESSAGE);
+    }
+
     throw new Error(CATEGORY_SAVE_ERROR_MESSAGE);
   }
 
@@ -108,9 +119,20 @@ export async function deleteCategory(id: string): Promise<void> {
     throw new Error(CATEGORY_HAS_PRODUCTS_MESSAGE);
   }
 
-  const { error } = await supabase.from("categories").delete().eq("id", id);
+  const { data: deletedCategory, error } = await supabase
+    .from("categories")
+    .delete()
+    .eq("id", id)
+    .select(CATEGORY_SELECT)
+    .single();
 
   if (error) {
     throw new Error(CATEGORY_HAS_PRODUCTS_MESSAGE);
+  }
+
+  try {
+    await deleteServerImageFromPublicUrl(deletedCategory.image_url, CATEGORY_IMAGE_BUCKET);
+  } catch (storageError) {
+    console.warn("Silinen kategori görseli storage üzerinden temizlenemedi:", storageError);
   }
 }

@@ -8,11 +8,11 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, categoryName = "Ürün" }: ProductCardProps) {
-  const description = product.description.trim();
+  const description = (product.short_description || product.description).trim();
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-lg shadow-slate-200/70 transition duration-300 hover:-translate-y-1 hover:border-cyan-100 hover:shadow-2xl hover:shadow-cyan-100">
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-white to-cyan-50 p-5">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-cyan-100 hover:shadow-lg">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-white to-cyan-50 p-4 sm:p-5">
         <SafeImage
           alt={product.name}
           className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
@@ -24,22 +24,24 @@ export function ProductCard({ product, categoryName = "Ürün" }: ProductCardPro
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-950">{product.name}</h2>
+          <h2 className="text-lg font-bold leading-snug tracking-tight text-slate-950 sm:text-xl">{product.name}</h2>
           {description ? (
-            <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
+            <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">
               {description}
             </p>
           ) : null}
         </div>
 
-        <Link
-          className="mt-auto inline-flex w-fit items-center rounded-full bg-cyan-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-700/20 transition hover:bg-cyan-800"
-          href={`/urunler/detay/${product.slug}`}
-        >
-          Detay İncele
-        </Link>
+        <div className="mt-auto pt-6">
+          <Link
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-cyan-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-700/20 transition hover:bg-cyan-800 sm:w-fit"
+            href={`/urunler/detay/${product.slug}`}
+          >
+            Detay İncele
+          </Link>
+        </div>
       </div>
     </article>
   );

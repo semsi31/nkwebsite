@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/common/PageHeader";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { getActiveCategories } from "@/lib/supabase/categories";
 import { getActiveProducts } from "@/lib/supabase/products";
@@ -35,26 +36,16 @@ export default async function ProductsPage() {
   const visibleProducts = filterProductsByActiveCategories(products, categories);
 
   return (
-    <section className="px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto mb-8 max-w-7xl overflow-hidden rounded-[2.5rem] border border-white bg-gradient-to-br from-cyan-50 via-white to-emerald-50 p-8 shadow-xl shadow-slate-200/70 md:p-10">
-        <p className="text-sm font-semibold uppercase tracking-wide text-cyan-700">
-          Ürünlerimiz
-        </p>
-        <h1 className="mt-3 max-w-4xl text-3xl font-bold text-slate-950 md:text-5xl">
-          Endüstriyel temizlik ürünleri ve hijyen çözümleri
-        </h1>
-        <p className="mt-4 max-w-3xl leading-8 text-slate-600">
-          Gaziantep ve çevresindeki otel, restoran, okul, fabrika, iş yeri ve kurumlar için yayındaki ürün gruplarını inceleyin. Ürünlerde fiyat, sepet veya stok bilgisi gösterilmez; detay ve teklif talepleri iletişim üzerinden alınır.
-        </p>
+    <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <div className="mx-auto max-w-7xl">
+        <PageHeader
+          description="Endüstriyel temizlik ve hijyen ürün gruplarını kategoriye göre inceleyin."
+          eyebrow="Ürünlerimiz"
+          title="Kurumsal temizlik ürünleri"
+        />
       </div>
 
-      <div className="mx-auto mb-8 max-w-7xl rounded-[2rem] border border-white bg-white/90 p-4 shadow-lg shadow-slate-200/60 md:p-5">
-        <div className="mb-4">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-cyan-700">Kategoriye göre incele</p>
-            <p className="mt-1 text-sm text-slate-500">Aktif kategorilerden birini seçerek ilgili ürünlere geçin.</p>
-          </div>
-        </div>
+      <div className="mx-auto mb-6 max-w-7xl rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
         {categories.length > 0 ? (
           <div className="flex gap-2 overflow-x-auto pb-2">
             {categories.map((category) => (

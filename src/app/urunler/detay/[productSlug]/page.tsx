@@ -27,11 +27,14 @@ async function loadProductDetail(productSlug: string): Promise<ProductDetailData
       return { product: null, categoryNames: {}, relatedProducts: [], siteSettings: null };
     }
 
-    const [categories, relatedProducts, siteSettings] = await Promise.all([
+    const [categoriesResult, relatedProductsResult, siteSettingsResult] = await Promise.allSettled([
       getActiveCategories(),
       getRelatedActiveProducts(product.category_id, product.id),
       getSiteSettings()
     ]);
+    const categories = categoriesResult.status === "fulfilled" ? categoriesResult.value : [];
+    const relatedProducts = relatedProductsResult.status === "fulfilled" ? relatedProductsResult.value : [];
+    const siteSettings = siteSettingsResult.status === "fulfilled" ? siteSettingsResult.value : null;
     const category = categories.find((item) => item.id === product.category_id);
     const categoryNames = Object.fromEntries(categories.map((item) => [item.id, item.name]));
 
@@ -56,7 +59,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <ProductDetail
         categoryName={categoryName}
         categoryNames={categoryNames}

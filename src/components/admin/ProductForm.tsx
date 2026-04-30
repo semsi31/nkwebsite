@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type ChangeEvent, useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { type ChangeEvent, useEffect, useState, useTransition } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import type { ProductActionState } from "@/app/admin/(protected)/products/actions";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { uploadProductImage } from "@/lib/supabase/storage";
+import { replaceProductImage, type ImageReplacement } from "@/lib/supabase/storage";
 import { slugify } from "@/lib/utils/slugify";
 import { productSchema, type ProductFormValues } from "@/lib/validations/productSchema";
 import type { Category } from "@/types/category";
@@ -19,6 +19,11 @@ type ProductFormProps = {
   onCancel?: () => void;
 };
 
+type FormMessage = {
+  text: string;
+  slug?: string;
+};
+
 const inputClass =
   "mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100";
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-slate-600";
@@ -30,13 +35,27 @@ export function ProductForm({
   onSuccess,
   onCancel
 }: ProductFormProps) {
-  const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [formMessage, setFormMessage] = useState<FormMessage | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(product?.image_url ?? null);
+  const [pendingReplacement, setPendingReplacement] = useState<ImageReplacement | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!imagePreview?.startsWith("blob:")) {
+      return;
+    }
+
+    const blobUrl = imagePreview;
+
+    return () => {
+      URL.revokeObjectURL(blobUrl);
+    };
+  }, [imagePreview]);
   const {
+    clearErrors,
+    control,
     formState: { errors },
-    getValues,
     handleSubmit,
     register,
     reset,
@@ -54,12 +73,41 @@ export function ProductForm({
       is_active: product?.is_active ?? true
     }
   });
+  const currentSlug = useWatch({ control, name: "slug" });
+  const imageUrlValue = useWatch({ control, name: "image_url" });
+  const visibleFormMessage = formMessage && (!formMessage.slug || formMessage.slug === currentSlug) ? formMessage.text : null;
+  const showImageFieldError = Boolean(errors.image_url) && !String(imageUrlValue ?? "").trim();
+
+  function clearStaleFormErrors() {
+    setFormMessage(null);
+  }
 
   const nameField = register("name", {
     onChange(event) {
-      if (!product && !getValues("slug")) {
-        setValue("slug", slugify(event.target.value), { shouldValidate: true });
-      }
+      clearStaleFormErrors();
+      clearErrors(["name", "slug"]);
+      setValue("slug", slugify(event.target.value), { shouldDirty: true, shouldValidate: true });
+    }
+  });
+
+  const categoryField = register("category_id", {
+    onChange() {
+      clearStaleFormErrors();
+      clearErrors("category_id");
+    }
+  });
+
+  const descriptionField = register("description", {
+    onChange() {
+      clearStaleFormErrors();
+      clearErrors("description");
+    }
+  });
+
+  const slugField = register("slug", {
+    onChange() {
+      clearStaleFormErrors();
+      clearErrors("slug");
     }
   });
 
@@ -70,19 +118,25 @@ export function ProductForm({
       return;
     }
 
-    setFormMessage(null);
+    clearStaleFormErrors();
+    clearErrors("image_url");
     setImagePreview(URL.createObjectURL(file));
     setIsUploadingImage(true);
 
     try {
-      const publicUrl = await uploadProductImage(file);
-      setValue("image_url", publicUrl, { shouldDirty: true, shouldValidate: true });
-      setImagePreview(publicUrl);
+      if (pendingReplacement) {
+        await pendingReplacement.rollbackNewImage();
+      }
+
+      const replacement = await replaceProductImage(file, product?.image_url);
+      setPendingReplacement(replacement);
+      setValue("image_url", replacement.publicUrl, { shouldDirty: true, shouldValidate: true });
+      setImagePreview(replacement.publicUrl);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Ürün görseli yüklenemedi.";
       setValue("image_url", "", { shouldDirty: true, shouldValidate: true });
       setImagePreview(product?.image_url ?? null);
-      setFormMessage(message);
+      setFormMessage({ text: message });
     } finally {
       setIsUploadingImage(false);
     }
@@ -90,14 +144,20 @@ export function ProductForm({
 
   function submit(values: ProductFormValues) {
     setFormMessage(null);
+    clearErrors();
 
     startTransition(async () => {
+      const currentReplacement = pendingReplacement;
       const result = await onSubmit(values);
 
       if (!result.success) {
-        setFormMessage(result.message);
+        clearErrors("image_url");
+        setFormMessage({ text: result.message, slug: values.slug });
         return;
       }
+
+      await currentReplacement?.deleteOldImage();
+      setPendingReplacement(null);
 
       if (!product) {
         reset({
@@ -117,13 +177,21 @@ export function ProductForm({
     });
   }
 
+  async function handleCancel() {
+    await pendingReplacement?.rollbackNewImage();
+    setPendingReplacement(null);
+    setValue("image_url", product?.image_url ?? "", { shouldDirty: true, shouldValidate: true });
+    setImagePreview(product?.image_url ?? null);
+    onCancel?.();
+  }
+
   return (
     <form className="space-y-5" onSubmit={handleSubmit(submit)}>
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
         <h3 className="text-sm font-bold text-slate-950">Temel Bilgiler</h3>
         <div>
           <label className={labelClass}>Kategori</label>
-          <select className={inputClass} {...register("category_id")}>
+          <select className={inputClass} {...categoryField}>
             <option value="">Kategori seçin</option>
             {activeCategories.map((category) => (
               <option key={category.id} value={category.id}>
@@ -142,14 +210,15 @@ export function ProductForm({
           </div>
           <div>
             <label className={labelClass}>Slug</label>
-            <input className={inputClass} {...register("slug")} />
+            <input className={inputClass} readOnly {...slugField} />
+            <p className="mt-1.5 text-xs text-slate-500">Slug ürün adına göre otomatik oluşturulur.</p>
             {errors.slug ? <p className="mt-1 text-xs text-red-700">{errors.slug.message}</p> : null}
           </div>
         </div>
 
         <div>
           <label className={labelClass}>Açıklama</label>
-          <textarea className="mt-1.5 min-h-28 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100" {...register("description")} />
+          <textarea className="mt-1.5 min-h-28 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100" {...descriptionField} />
           <p className="mt-1.5 text-xs text-slate-500">
             Bu açıklama ürün kartında kısaltılarak, detay sayfasında tam olarak gösterilir.
           </p>
@@ -176,7 +245,7 @@ export function ProductForm({
             type="file"
           />
           {isUploadingImage ? <p className="mt-2 text-xs text-cyan-700">Görsel yükleniyor...</p> : null}
-          {errors.image_url ? <p className="mt-1 text-xs text-red-700">{errors.image_url.message}</p> : null}
+          {showImageFieldError ? <p className="mt-1 text-xs text-red-700">{errors.image_url?.message}</p> : null}
         </div>
       </section>
 
@@ -198,7 +267,7 @@ export function ProductForm({
         </div>
       </section>
 
-      {formMessage ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{formMessage}</p> : null}
+      {visibleFormMessage ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{visibleFormMessage}</p> : null}
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -211,7 +280,7 @@ export function ProductForm({
         {onCancel ? (
           <button
             className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            onClick={onCancel}
+            onClick={handleCancel}
             type="button"
           >
             Vazgeç

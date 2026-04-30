@@ -4,7 +4,7 @@ import type { AboutPageRow, ResolvedAboutPage } from "@/types/aboutPage";
 import { createClient } from "@/lib/supabase/server";
 
 const ABOUT_PAGE_SELECT =
-  "id,eyebrow,title,subtitle,main_title,main_description,image_url,image_alt,highlight_title,highlight_description,feature_1_title,feature_1_description,feature_2_title,feature_2_description,feature_3_title,feature_3_description,feature_4_title,feature_4_description,is_active,created_at,updated_at";
+  "id,eyebrow,title,subtitle,main_title,main_description,image_url,image_alt,image_overlay_text,highlight_title,highlight_description,feature_1_title,feature_1_description,feature_2_title,feature_2_description,feature_3_title,feature_3_description,feature_4_title,feature_4_description,is_active,created_at,updated_at";
 
 const ABOUT_PAGE_LOAD_ERROR = "Hakkımızda içeriği yüklenemedi.";
 const ABOUT_PAGE_SAVE_ERROR = "Hakkımızda içeriği kaydedilemedi.";
@@ -46,7 +46,8 @@ export function mergeAboutPageWithFallback(row: AboutPageRow | null): ResolvedAb
     mainTitle: pickText(row.main_title, fb.mainTitle),
     mainDescription: pickText(row.main_description, fb.mainDescription),
     imageUrl: pickOptionalUrl(row.image_url),
-    imageAlt: pickText(row.image_alt, fb.imageAlt)
+    imageAlt: pickText(row.image_alt, fb.imageAlt),
+    imageOverlayText: pickOptionalUrl(row.image_overlay_text)
   };
 }
 
@@ -72,6 +73,7 @@ function normalizeRow(data: Record<string, unknown> | null): AboutPageRow | null
     main_description: r.main_description ?? null,
     image_url: r.image_url ?? null,
     image_alt: r.image_alt ?? null,
+    image_overlay_text: r.image_overlay_text ?? null,
     highlight_title: r.highlight_title ?? null,
     highlight_description: r.highlight_description ?? null,
     feature_1_title: r.feature_1_title ?? null,
@@ -98,6 +100,7 @@ export function toAboutPageFormValues(row: AboutPageRow | null): AboutPageFormVa
       main_description: "",
       image_url: "",
       image_alt: "",
+      image_overlay_text: "",
       is_active: true
     };
   }
@@ -110,6 +113,7 @@ export function toAboutPageFormValues(row: AboutPageRow | null): AboutPageFormVa
     main_description: row.main_description ?? "",
     image_url: row.image_url ?? "",
     image_alt: row.image_alt ?? "",
+    image_overlay_text: row.image_overlay_text ?? "",
     is_active: row.is_active
   };
 }
@@ -161,6 +165,7 @@ function toDbPayload(input: AboutPageFormValues) {
     main_description: nullIfEmpty(input.main_description),
     image_url: nullIfEmpty(input.image_url),
     image_alt: nullIfEmpty(input.image_alt),
+    image_overlay_text: nullIfEmpty(input.image_overlay_text),
     is_active: input.is_active
   };
 }

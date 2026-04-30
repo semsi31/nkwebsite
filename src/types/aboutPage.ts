@@ -7,6 +7,7 @@ export type AboutPageRow = {
   main_description: string | null;
   image_url: string | null;
   image_alt: string | null;
+  image_overlay_text: string | null;
   highlight_title: string | null;
   highlight_description: string | null;
   feature_1_title: string | null;
@@ -30,4 +31,5 @@ export type ResolvedAboutPage = {
   mainDescription: string;
   imageUrl: string | null;
   imageAlt: string;
+  imageOverlayText: string | null;
 };

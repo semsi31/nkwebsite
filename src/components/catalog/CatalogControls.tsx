@@ -24,7 +24,7 @@ export function CatalogControls({
   zoom
 }: CatalogControlsProps) {
   return (
-    <div className="flex shrink-0 justify-center px-4 pb-5">
+    <div className="relative z-30 flex shrink-0 justify-center px-4 pb-5 pointer-events-auto">
       <div className="flex max-w-full flex-wrap items-center justify-center gap-2 rounded-3xl border border-slate-200 bg-white/95 p-2 shadow-xl shadow-slate-950/10 backdrop-blur">
         <button
           aria-label="Önceki sayfa"
@@ -54,7 +54,7 @@ export function CatalogControls({
 
         {[100, 125, 150].map((zoomValue) => (
           <button
-            className={`h-10 rounded-full px-3 text-xs font-black transition ${
+            className={`min-h-11 rounded-full px-3 text-xs font-black transition ${
               zoom === zoomValue
                 ? "bg-slate-950 text-white"
                 : "border border-slate-200 bg-white text-slate-600 hover:border-cyan-300 hover:bg-cyan-50"
@@ -68,7 +68,7 @@ export function CatalogControls({
         ))}
 
         <button
-          className="h-10 rounded-full border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:border-cyan-300 hover:bg-cyan-50"
+          className="min-h-11 rounded-full border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:border-cyan-300 hover:bg-cyan-50"
           onClick={onFullscreenToggle}
           type="button"
         >

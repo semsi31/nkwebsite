@@ -8,6 +8,7 @@ export const aboutPageSchema = z.object({
   main_description: z.string(),
   image_url: z.string(),
   image_alt: z.string(),
+  image_overlay_text: z.string(),
   is_active: z.boolean()
 });
 

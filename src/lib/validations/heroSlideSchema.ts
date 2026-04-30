@@ -32,7 +32,11 @@ export const heroSlideSchema = z.object({
     .url("Geçerli bir görsel URL girin.")
     .optional()
     .or(z.literal("")),
-  sort_order: z.coerce.number().int("Sıralama tam sayı olmalıdır.").default(0),
+  sort_order: z.coerce
+    .number()
+    .int("Sıralama tam sayı olmalıdır.")
+    .min(1, "Sıralama 1 veya daha büyük olmalıdır.")
+    .default(1),
   is_active: z.coerce.boolean().default(true)
 });
 

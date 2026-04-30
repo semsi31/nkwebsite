@@ -8,7 +8,9 @@ export const metadata: Metadata = {
   title: "NK Hijyen",
   description: "Endüstriyel temizlik ürünleri tanıtım sitesi",
   icons: {
-    icon: "/favicon.ico"
+    apple: "/apple-icon.png",
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico"
   }
 };
 

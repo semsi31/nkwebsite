@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import type { HeroSlideActionState } from "@/app/admin/(protected)/hero-slides/actions";
 import { AdminDrawer } from "@/components/admin/AdminDrawer";
 import { HeroSlideForm } from "@/components/admin/HeroSlideForm";
@@ -9,6 +10,7 @@ import type { HeroSlide } from "@/types/heroSlide";
 
 type HeroSlideTableProps = {
   heroSlides: HeroSlide[];
+  nextSortOrder: number;
   onCreate: (values: HeroSlideFormValues) => Promise<HeroSlideActionState>;
   onUpdate: (id: string, values: HeroSlideFormValues) => Promise<HeroSlideActionState>;
   onDelete: (id: string) => Promise<HeroSlideActionState>;
@@ -16,7 +18,8 @@ type HeroSlideTableProps = {
 
 type DrawerMode = "create" | "edit";
 
-export function HeroSlideTable({ heroSlides, onCreate, onUpdate, onDelete }: HeroSlideTableProps) {
+export function HeroSlideTable({ heroSlides, nextSortOrder, onCreate, onUpdate, onDelete }: HeroSlideTableProps) {
+  const router = useRouter();
   const [drawerMode, setDrawerMode] = useState<DrawerMode | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -46,6 +49,9 @@ export function HeroSlideTable({ heroSlides, onCreate, onUpdate, onDelete }: Her
       const result = await onDelete(heroSlide.id);
       setDeletingId(null);
       showMessage(result.message, result.success ? "success" : "error");
+      if (result.success) {
+        router.refresh();
+      }
     });
   }
 
@@ -156,15 +162,18 @@ export function HeroSlideTable({ heroSlides, onCreate, onUpdate, onDelete }: Her
             onSuccess={(successMessage) => {
               closeDrawer();
               showMessage(successMessage, "success");
+              router.refresh();
             }}
           />
         ) : (
           <HeroSlideForm
+            nextSortOrder={nextSortOrder}
             onCancel={closeDrawer}
             onSubmit={onCreate}
             onSuccess={(successMessage) => {
               closeDrawer();
               showMessage(successMessage, "success");
+              router.refresh();
             }}
           />
         )}

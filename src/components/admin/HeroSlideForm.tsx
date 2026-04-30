@@ -11,6 +11,7 @@ import type { HeroSlide } from "@/types/heroSlide";
 
 type HeroSlideFormProps = {
   heroSlide?: HeroSlide;
+  nextSortOrder?: number;
   onSubmit: (values: HeroSlideFormValues) => Promise<HeroSlideActionState>;
   onSuccess?: (message: string) => void;
   onCancel?: () => void;
@@ -22,7 +23,7 @@ const textareaClass =
   "mt-1.5 min-h-20 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100";
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-slate-600";
 
-export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: HeroSlideFormProps) {
+export function HeroSlideForm({ heroSlide, nextSortOrder = 1, onSubmit, onSuccess, onCancel }: HeroSlideFormProps) {
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(
     heroSlide?.background_image_url ?? null
@@ -56,7 +57,7 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
       title: heroSlide?.title ?? "",
       description: heroSlide?.description ?? "",
       background_image_url: heroSlide?.background_image_url ?? "",
-      sort_order: heroSlide?.sort_order ?? 0,
+      sort_order: heroSlide?.sort_order ?? nextSortOrder,
       is_active: heroSlide?.is_active ?? true
     }
   });
@@ -117,7 +118,7 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
           title: "",
           description: "",
           background_image_url: "",
-          sort_order: 0,
+          sort_order: nextSortOrder + 1,
           is_active: true
         });
         setImagePreview(null);
@@ -210,7 +211,13 @@ export function HeroSlideForm({ heroSlide, onSubmit, onSuccess, onCancel }: Hero
             <label className={labelClass} htmlFor={heroSlide ? `sort-${heroSlide.id}` : "sort"}>
               Sıralama
             </label>
-            <input className={inputClass} id={heroSlide ? `sort-${heroSlide.id}` : "sort"} type="number" {...register("sort_order")} />
+            <input
+              className={inputClass}
+              id={heroSlide ? `sort-${heroSlide.id}` : "sort"}
+              min={1}
+              type="number"
+              {...register("sort_order")}
+            />
             {errors.sort_order ? <p className="mt-1 text-xs text-red-700">{errors.sort_order.message}</p> : null}
           </div>
         </div>

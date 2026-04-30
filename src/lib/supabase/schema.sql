@@ -47,6 +47,31 @@ create table if not exists public.hero_slides (
   updated_at timestamptz not null default now()
 );
 
+with ordered_hero_slides as (
+  select id, row_number() over (order by sort_order asc, created_at asc) as normalized_sort_order
+  from public.hero_slides
+)
+update public.hero_slides
+set sort_order = ordered_hero_slides.normalized_sort_order
+from ordered_hero_slides
+where public.hero_slides.id = ordered_hero_slides.id;
+
+alter table if exists public.hero_slides
+alter column sort_order set default 1;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'hero_slides_sort_order_positive_chk'
+  ) then
+    alter table public.hero_slides
+    add constraint hero_slides_sort_order_positive_chk check (sort_order >= 1);
+  end if;
+end
+$$;
+
 create table if not exists public.services (
   id uuid primary key default gen_random_uuid(),
   title text not null,
@@ -139,6 +164,9 @@ create table if not exists public.about_page (
   updated_at timestamptz not null default now()
 );
 
+alter table if exists public.about_page
+add column if not exists image_overlay_text text;
+
 create index if not exists categories_is_active_idx on public.categories(is_active);
 create index if not exists categories_sort_order_idx on public.categories(sort_order);
 create index if not exists products_category_id_idx on public.products(category_id);
@@ -147,6 +175,7 @@ create index if not exists products_show_in_catalog_idx on public.products(show_
 create index if not exists products_sort_order_idx on public.products(sort_order);
 create index if not exists hero_slides_is_active_idx on public.hero_slides(is_active);
 create index if not exists hero_slides_sort_order_idx on public.hero_slides(sort_order);
+create unique index if not exists hero_slides_sort_order_unique_idx on public.hero_slides(sort_order);
 create index if not exists services_is_active_idx on public.services(is_active);
 create index if not exists services_sort_order_idx on public.services(sort_order);
 create unique index if not exists services_sort_order_unique_idx on public.services(sort_order);

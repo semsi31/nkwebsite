@@ -105,15 +105,16 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
 
       const rect = scene.getBoundingClientRect();
       const horizontalPadding = 32;
-      const verticalBudget = Math.max(420, window.innerHeight - 260);
+      const verticalBudget = Math.max(380, window.innerHeight - 260);
       const availableWidth = Math.max(280, rect.width - horizontalPadding);
       const nextLayoutMode = window.innerWidth < DESKTOP_BREAKPOINT ? "single" : "spread";
 
       setEffectiveLayoutMode(nextLayoutMode);
 
       if (nextLayoutMode === "single") {
-        const targetWidth = clamp(availableWidth * zoomScale, 260, 430 * zoomScale);
-        const targetHeight = clamp(targetWidth / PAGE_ASPECT_RATIO, 420, verticalBudget);
+        const widthLimit = Math.min(availableWidth * zoomScale, 430 * zoomScale);
+        const targetWidth = clamp(Math.min(widthLimit, verticalBudget * PAGE_ASPECT_RATIO), 260, 430 * zoomScale);
+        const targetHeight = targetWidth / PAGE_ASPECT_RATIO;
 
         setUsePortrait(true);
         setPageWidth(Math.round(targetWidth));
@@ -122,8 +123,9 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
       }
 
       const maxSpreadWidth = Math.min(MAX_BOOK_WIDTH * zoomScale, availableWidth);
-      const singlePageWidth = clamp(maxSpreadWidth / 2, 280, 520 * zoomScale);
-      const targetHeight = clamp(singlePageWidth / PAGE_ASPECT_RATIO, 420, verticalBudget);
+      const widthLimit = Math.min(maxSpreadWidth / 2, verticalBudget * PAGE_ASPECT_RATIO);
+      const singlePageWidth = clamp(widthLimit, 280, 520 * zoomScale);
+      const targetHeight = singlePageWidth / PAGE_ASPECT_RATIO;
 
       setUsePortrait(false);
       setPageWidth(Math.round(singlePageWidth));
@@ -197,8 +199,16 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
     }
 
     return (
-      <div className="flex w-full justify-center px-4" ref={sceneRef}>
-        <HTMLFlipBook
+      <div className="relative z-10 flex w-full justify-center overflow-x-auto px-4" ref={sceneRef}>
+        <div
+          className="shrink-0"
+          style={{
+            height: pageHeight,
+            minHeight: pageHeight,
+            width: usePortrait ? pageWidth : pageWidth * 2
+          }}
+        >
+          <HTMLFlipBook
           autoSize={false}
           className="mx-auto shadow-2xl shadow-slate-950/18"
           clickEventForward={false}
@@ -234,6 +244,7 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
             />
           ))}
         </HTMLFlipBook>
+        </div>
       </div>
     );
   }

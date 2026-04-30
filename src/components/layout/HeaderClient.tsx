@@ -163,6 +163,7 @@ export function HeaderClient({ categories, logoUrl, phone, whatsappPhone }: Head
       <MobileMenu
         categories={categories}
         isOpen={isMobileMenuOpen}
+        logoUrl={logoUrl}
         onClose={closeMobileMenu}
         phone={phone}
         whatsappPhone={whatsappPhone}

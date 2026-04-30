@@ -32,13 +32,14 @@ function getMessageClass(type: "success" | "error"): string {
 
 function toAboutPageFormValues(row: AboutPageRow | null): AboutPageFormValues {
   return {
-    eyebrow: row?.eyebrow ?? "",
-    title: row?.title ?? "",
+    eyebrow: row?.eyebrow ?? "Hakkımızda",
+    title: row?.title ?? "Hakkımızda",
     subtitle: row?.subtitle ?? "",
     main_title: row?.main_title ?? "",
     main_description: row?.main_description ?? "",
     image_url: row?.image_url ?? "",
     image_alt: row?.image_alt ?? "",
+    image_overlay_text: row?.image_overlay_text ?? "",
     is_active: row?.is_active ?? true
   };
 }
@@ -53,7 +54,7 @@ export function AboutForm({ initialRow, loadError, onSubmit }: AboutFormProps) {
 
   const {
     clearErrors,
-    formState: { errors, isDirty },
+    formState: { isDirty },
     handleSubmit,
     register,
     reset,
@@ -111,7 +112,6 @@ export function AboutForm({ initialRow, loadError, onSubmit }: AboutFormProps) {
     } catch (error) {
       const message = error instanceof Error ? error.message : "Görsel yüklenemedi.";
       setValue("image_url", currentRow?.image_url ?? "", { shouldDirty: true, shouldValidate: true });
-      setImagePreview(currentRow?.image_url ?? null);
       setFormMessage({ text: message, type: "error" });
     } finally {
       setIsUploadingImage(false);
@@ -151,39 +151,15 @@ export function AboutForm({ initialRow, loadError, onSubmit }: AboutFormProps) {
       ) : null}
 
       <input type="hidden" {...register("image_url")} />
+      <input type="hidden" {...register("eyebrow")} />
+      <input type="hidden" {...register("title")} />
+      <input type="hidden" {...register("subtitle")} />
+      <input type="hidden" {...register("image_alt")} />
 
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div>
-          <h3 className="text-sm font-bold text-slate-950">Bölüm 1 — Hero içeriği</h3>
-          <p className="mt-1 text-xs text-slate-500">Sayfanın üst bölümünde görünen kısa giriş metinleri.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="md:col-span-2">
-            <label className={labelClass} htmlFor="about-eyebrow">
-              Üst etiket / eyebrow
-            </label>
-            <input className={inputClass} id="about-eyebrow" {...register("eyebrow")} />
-          </div>
-          <div className="md:col-span-2">
-            <label className={labelClass} htmlFor="about-title">
-              Ana başlık
-            </label>
-            <input className={inputClass} id="about-title" {...register("title")} />
-            {errors.title ? <p className="mt-1 text-xs text-red-700">{errors.title.message}</p> : null}
-          </div>
-          <div className="md:col-span-2">
-            <label className={labelClass} htmlFor="about-subtitle">
-              Kısa açıklama / subtitle
-            </label>
-            <textarea className={textareaClass} id="about-subtitle" {...register("subtitle")} />
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div>
-          <h3 className="text-sm font-bold text-slate-950">Bölüm 2 — Ana içerik</h3>
-          <p className="mt-1 text-xs text-slate-500">Görsel ve metin yan yana bölümü.</p>
+          <h3 className="text-sm font-bold text-slate-950">Hakkımızda İçeriği</h3>
+          <p className="mt-1 text-xs text-slate-500">Public sayfada görsel ve metin olarak gösterilecek ana içerik.</p>
         </div>
         <div>
           <label className={labelClass} htmlFor="about-main-title">
@@ -198,18 +174,27 @@ export function AboutForm({ initialRow, loadError, onSubmit }: AboutFormProps) {
           <textarea className={textareaClass} id="about-main-desc" rows={5} {...register("main_description")} />
         </div>
         <AboutImageUpload
-          altFieldId="about-image-alt"
-          imageAltRegister={register("image_alt")}
           inputId="about-image-file"
           isUploading={isUploadingImage}
           onFileChange={handleImageChange}
           previewUrl={imagePreview}
         />
+        <div>
+          <label className={labelClass} htmlFor="about-image-overlay">
+            Görsel üstü yazı
+          </label>
+          <input
+            className={inputClass}
+            id="about-image-overlay"
+            placeholder="Görsel üzerinde animasyonla görünecek kısa metin"
+            {...register("image_overlay_text")}
+          />
+        </div>
       </section>
 
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div>
-          <h3 className="text-sm font-bold text-slate-950">Bölüm 3 — Yayın durumu</h3>
+          <h3 className="text-sm font-bold text-slate-950">Yayın durumu</h3>
         </div>
         <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
           <input className="h-4 w-4 rounded border-slate-300 text-cyan-700" type="checkbox" {...register("is_active")} />

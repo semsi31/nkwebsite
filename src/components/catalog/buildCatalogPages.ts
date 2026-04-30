@@ -28,7 +28,7 @@ export type CatalogPageData =
       products: CatalogProduct[];
     };
 
-const PRODUCTS_PER_PAGE = 2;
+const PRODUCTS_PER_PAGE = 4;
 
 function chunkProducts(products: CatalogProduct[], size: number): CatalogProduct[][] {
   const chunks: CatalogProduct[][] = [];

@@ -9,5 +9,6 @@ export const FALLBACK_ABOUT_CONTENT: ResolvedAboutPage = {
   mainDescription:
     "Kafe, restoran, otel, okul, fabrika, ofis ve sağlık kuruluşları gibi farklı kullanım alanlarına uygun temizlik ve hijyen ürün gruplarını anlaşılır şekilde sunuyoruz.",
   imageUrl: null,
-  imageAlt: "NK Hijyen kurumsal temizlik ve hijyen ürünleri"
+  imageAlt: "NK Hijyen kurumsal temizlik ve hijyen ürünleri",
+  imageOverlayText: null
 };

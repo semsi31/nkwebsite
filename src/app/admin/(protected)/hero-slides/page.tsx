@@ -4,6 +4,7 @@ import {
   deleteHeroSlideAction,
   updateHeroSlideAction
 } from "@/app/admin/(protected)/hero-slides/actions";
+import { getNextHeroSlideSortOrder } from "@/lib/heroSlides/orderHeroSlides";
 import { getAdminHeroSlides } from "@/lib/supabase/heroSlides";
 import type { HeroSlide } from "@/types/heroSlide";
 
@@ -16,7 +17,10 @@ async function loadHeroSlides(): Promise<HeroSlide[]> {
 }
 
 export default async function AdminHeroSlidesPage() {
-  const heroSlides = await loadHeroSlides();
+  const [heroSlides, nextSortOrder] = await Promise.all([
+    loadHeroSlides(),
+    getNextHeroSlideSortOrder().catch(() => 1)
+  ]);
 
   return (
     <section className="space-y-4">
@@ -29,6 +33,7 @@ export default async function AdminHeroSlidesPage() {
 
       <HeroSlideTable
         heroSlides={heroSlides}
+        nextSortOrder={nextSortOrder}
         onCreate={createHeroSlideAction}
         onDelete={deleteHeroSlideAction}
         onUpdate={updateHeroSlideAction}

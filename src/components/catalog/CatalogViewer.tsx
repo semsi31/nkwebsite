@@ -15,6 +15,7 @@ type ZoomLevel = 100 | 125 | 150;
 export function CatalogViewer({ pages }: CatalogViewerProps) {
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isCssFullscreen, setIsCssFullscreen] = useState(false);
   const [isTurning, setIsTurning] = useState(false);
   const [zoom, setZoom] = useState<ZoomLevel>(100);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -25,13 +26,41 @@ export function CatalogViewer({ pages }: CatalogViewerProps) {
 
   useEffect(() => {
     function handleFullscreenChange() {
-      setIsFullscreen(document.fullscreenElement === wrapperRef.current);
+      const browserFullscreen = document.fullscreenElement === wrapperRef.current;
+
+      setIsFullscreen(browserFullscreen);
+
+      if (!browserFullscreen) {
+        setIsCssFullscreen(false);
+      }
     }
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
 
     return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
+
+  useEffect(() => {
+    if (!isCssFullscreen) {
+      return;
+    }
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsCssFullscreen(false);
+      }
+    }
+
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isCssFullscreen]);
 
   function flipNext() {
     flipBookRef.current?.flipNext();
@@ -46,12 +75,26 @@ export function CatalogViewer({ pages }: CatalogViewerProps) {
       return;
     }
 
-    if (document.fullscreenElement) {
+    if (document.fullscreenElement === wrapperRef.current) {
       await document.exitFullscreen();
       return;
     }
 
-    await wrapperRef.current.requestFullscreen();
+    if (isCssFullscreen) {
+      setIsCssFullscreen(false);
+      return;
+    }
+
+    try {
+      if (wrapperRef.current.requestFullscreen) {
+        await wrapperRef.current.requestFullscreen();
+        return;
+      }
+    } catch {
+      // Mobile browsers may reject the Fullscreen API. Fall back to a fixed viewport mode.
+    }
+
+    setIsCssFullscreen(true);
   }
 
   if (totalPages <= 1) {
@@ -64,10 +107,14 @@ export function CatalogViewer({ pages }: CatalogViewerProps) {
     );
   }
 
+  const isFullscreenMode = isFullscreen || isCssFullscreen;
+
   return (
     <section
-      className={`min-h-[calc(100vh-5rem)] overflow-hidden bg-gradient-to-br from-slate-100 via-white to-cyan-50 py-6 ${
-        isFullscreen ? "flex flex-col justify-center bg-slate-100" : ""
+      className={`overflow-y-auto bg-gradient-to-br from-slate-100 via-white to-cyan-50 py-6 ${
+        isFullscreenMode
+          ? "fixed inset-0 z-[70] flex h-dvh flex-col justify-center bg-slate-100"
+          : "h-full min-h-[calc(100vh-5rem)]"
       }`}
       ref={wrapperRef}
     >
@@ -82,7 +129,7 @@ export function CatalogViewer({ pages }: CatalogViewerProps) {
 
         <CatalogControls
           currentPage={safeCurrentPageIndex + 1}
-          isFullscreen={isFullscreen}
+          isFullscreen={isFullscreenMode}
           isNextDisabled={isTurning || safeCurrentPageIndex >= totalPages - 1}
           isPreviousDisabled={isTurning || safeCurrentPageIndex === 0}
           onFullscreenToggle={toggleFullscreen}

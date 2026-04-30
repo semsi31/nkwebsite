@@ -1,29 +1,22 @@
 "use client";
 
 import type { ChangeEvent } from "react";
-import type { UseFormRegisterReturn } from "react-hook-form";
 import { SafeImage } from "@/components/ui/SafeImage";
 
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-slate-600";
-const inputClass =
-  "mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100";
 
 type AboutImageUploadProps = {
   previewUrl: string | null;
   isUploading: boolean;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
-  imageAltRegister: UseFormRegisterReturn<"image_alt">;
   inputId: string;
-  altFieldId: string;
 };
 
 export function AboutImageUpload({
   previewUrl,
   isUploading,
   onFileChange,
-  imageAltRegister,
-  inputId,
-  altFieldId
+  inputId
 }: AboutImageUploadProps) {
   return (
     <div className="space-y-4">
@@ -47,12 +40,6 @@ export function AboutImageUpload({
           type="file"
         />
         {isUploading ? <p className="mt-2 text-xs text-cyan-700">Görsel yükleniyor...</p> : null}
-      </div>
-      <div>
-        <label className={labelClass} htmlFor={altFieldId}>
-          Görsel alt metni
-        </label>
-        <input className={inputClass} id={altFieldId} placeholder="Erişilebilirlik için kısa açıklama" {...imageAltRegister} />
       </div>
     </div>
   );

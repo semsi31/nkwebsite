@@ -111,15 +111,16 @@ export function CatalogViewer({ pages }: CatalogViewerProps) {
 
   return (
     <section
-      className={`overflow-y-auto bg-gradient-to-br from-slate-100 via-white to-cyan-50 py-6 ${
+      className={`bg-gradient-to-br from-slate-100 via-white to-cyan-50 ${
         isFullscreenMode
-          ? "fixed inset-0 z-[70] flex h-dvh flex-col justify-center bg-slate-100"
-          : "h-full min-h-[calc(100vh-5rem)]"
+          ? "fixed inset-0 z-[70] flex h-[100dvh] min-h-[100dvh] flex-col overflow-hidden bg-slate-100 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+4.75rem)]"
+          : "flex min-h-[calc(100dvh-7rem)] flex-col overflow-y-auto pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:pt-6"
       }`}
       ref={wrapperRef}
     >
-      <div className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col justify-center gap-5">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1320px] flex-1 flex-col justify-center gap-4">
         <CatalogFlipBook
+          isFullscreen={isFullscreenMode}
           onPageChange={setCurrentPageIndex}
           onTurningChange={setIsTurning}
           pages={pages}

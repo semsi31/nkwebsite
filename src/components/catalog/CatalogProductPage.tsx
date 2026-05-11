@@ -9,7 +9,7 @@ type CatalogProductPageProps = {
 
 export function CatalogProductPage({ categoryName, compact = false, products }: CatalogProductPageProps) {
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#fffdf8] text-slate-950">
+    <div className="flex h-full w-full flex-col overflow-y-auto bg-[#fffdf8] text-slate-950">
       <header className={`shrink-0 border-b border-cyan-100 ${compact ? "mb-2 px-3 pt-3 pb-2" : "mb-3 px-5 pt-5 pb-3"}`}>
         <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-cyan-700">Ürün listesi</p>
         <h2 className={`mt-1 line-clamp-1 font-black tracking-tight ${compact ? "text-base" : "text-xl"}`}>
@@ -17,10 +17,10 @@ export function CatalogProductPage({ categoryName, compact = false, products }: 
         </h2>
       </header>
 
-      <div className={`grid min-h-0 flex-1 grid-cols-2 grid-rows-2 ${compact ? "gap-2 px-3 pb-3" : "gap-3 px-5 pb-5"}`}>
+      <div className={`grid flex-1 auto-rows-min grid-cols-2 content-start ${compact ? "gap-2 px-3 pb-3" : "gap-3 px-5 pb-5"}`}>
         {products.map((product, index) => (
           <article
-            className={`relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-100 bg-white/95 shadow-sm ${
+            className={`relative flex flex-col rounded-xl border border-slate-100 bg-white/95 shadow-sm ${
               compact ? "p-2" : "p-3"
             }`}
             key={product.id}

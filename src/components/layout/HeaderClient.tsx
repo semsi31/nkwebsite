@@ -20,7 +20,8 @@ const navItems = [
   { href: "/iletisim", label: "İletişim" }
 ];
 
-const headerShellClass = "fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8";
+const headerShellClass =
+  "fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-40 px-3 sm:top-[calc(env(safe-area-inset-top)+1rem)] sm:px-6 lg:px-8";
 const headerCardClass =
   "mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-[1.75rem] border border-white/70 bg-white/95 px-4 py-3 shadow-2xl shadow-slate-950/15 backdrop-blur-xl sm:gap-5 sm:rounded-full sm:px-6 lg:px-7";
 const logoClass =

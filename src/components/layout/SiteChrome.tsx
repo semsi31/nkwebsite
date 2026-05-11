@@ -21,9 +21,11 @@ export function SiteChrome({ children, footer, header }: SiteChromeProps) {
 
   if (isImmersiveRoute) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-900">
+      <div className="min-h-[100dvh] bg-slate-950 text-slate-900">
         {header}
-        <main className="h-dvh overflow-hidden pt-28 sm:pt-32">{children}</main>
+        <main className="min-h-[100dvh] overflow-x-hidden pt-[calc(env(safe-area-inset-top)+7rem)] sm:pt-[calc(env(safe-area-inset-top)+8rem)]">
+          {children}
+        </main>
       </div>
     );
   }

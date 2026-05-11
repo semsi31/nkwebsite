@@ -22,6 +22,7 @@ export type CatalogFlipBookHandle = {
 };
 
 type CatalogFlipBookProps = {
+  isFullscreen: boolean;
   onPageChange: (pageIndex: number) => void;
   /** Called when user-driven flip starts / ends so controls can debounce */
   onTurningChange?: (isTurning: boolean) => void;
@@ -86,7 +87,7 @@ const CatalogFlipBookPage = forwardRef<
 });
 
 export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBookProps>(
-  function CatalogFlipBook({ onPageChange, onTurningChange, pages, zoom }, ref) {
+  function CatalogFlipBook({ isFullscreen, onPageChange, onTurningChange, pages, zoom }, ref) {
     const sceneRef = useRef<HTMLDivElement>(null);
     const flipBookRef = useRef<FlipBookHandle>(null);
     const [pageWidth, setPageWidth] = useState(360);
@@ -104,16 +105,22 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
       }
 
       const rect = scene.getBoundingClientRect();
-      const horizontalPadding = 32;
-      const verticalBudget = Math.max(380, window.innerHeight - 260);
+      const visualViewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const horizontalPadding = window.innerWidth < DESKTOP_BREAKPOINT ? 20 : 32;
+      const fallbackHeight = visualViewportHeight - (isFullscreen ? 128 : 236);
+      const availableHeight = Math.max(360, (rect.height > 0 ? rect.height : fallbackHeight) - 24);
       const availableWidth = Math.max(280, rect.width - horizontalPadding);
       const nextLayoutMode = window.innerWidth < DESKTOP_BREAKPOINT ? "single" : "spread";
 
       setEffectiveLayoutMode(nextLayoutMode);
 
       if (nextLayoutMode === "single") {
-        const widthLimit = Math.min(availableWidth * zoomScale, 430 * zoomScale);
-        const targetWidth = clamp(Math.min(widthLimit, verticalBudget * PAGE_ASPECT_RATIO), 260, 430 * zoomScale);
+        const widthLimit = Math.min(availableWidth, (isFullscreen ? 520 : 460) * zoomScale);
+        const targetWidth = clamp(
+          Math.min(widthLimit, availableHeight * PAGE_ASPECT_RATIO),
+          260,
+          (isFullscreen ? 520 : 460) * zoomScale
+        );
         const targetHeight = targetWidth / PAGE_ASPECT_RATIO;
 
         setUsePortrait(true);
@@ -123,14 +130,14 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
       }
 
       const maxSpreadWidth = Math.min(MAX_BOOK_WIDTH * zoomScale, availableWidth);
-      const widthLimit = Math.min(maxSpreadWidth / 2, verticalBudget * PAGE_ASPECT_RATIO);
+      const widthLimit = Math.min(maxSpreadWidth / 2, availableHeight * PAGE_ASPECT_RATIO);
       const singlePageWidth = clamp(widthLimit, 280, 520 * zoomScale);
       const targetHeight = singlePageWidth / PAGE_ASPECT_RATIO;
 
       setUsePortrait(false);
       setPageWidth(Math.round(singlePageWidth));
       setPageHeight(Math.round(targetHeight));
-    }, [zoomScale]);
+    }, [isFullscreen, zoomScale]);
 
     useEffect(() => {
       computeSizes();
@@ -140,8 +147,12 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
       }
 
       window.addEventListener("resize", handleResize);
+      window.visualViewport?.addEventListener("resize", handleResize);
 
-      return () => window.removeEventListener("resize", handleResize);
+      return () => {
+        window.removeEventListener("resize", handleResize);
+        window.visualViewport?.removeEventListener("resize", handleResize);
+      };
     }, [computeSizes]);
 
     useEffect(() => {
@@ -199,7 +210,12 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
     }
 
     return (
-      <div className="relative z-10 flex w-full justify-center overflow-x-auto px-4" ref={sceneRef}>
+      <div
+        className={`relative z-10 flex w-full flex-1 items-center justify-center overflow-auto px-2 sm:px-4 ${
+          isFullscreen ? "min-h-0" : "min-h-[28rem] pb-2"
+        }`}
+        ref={sceneRef}
+      >
         <div
           className="shrink-0"
           style={{
@@ -209,41 +225,41 @@ export const CatalogFlipBook = forwardRef<CatalogFlipBookHandle, CatalogFlipBook
           }}
         >
           <HTMLFlipBook
-          autoSize={false}
-          className="mx-auto shadow-2xl shadow-slate-950/18"
-          clickEventForward={false}
-          disableFlipByClick={false}
-          drawShadow
-          flippingTime={FLIPPING_TIME_MS}
-          height={pageHeight}
-          maxHeight={pageHeight}
-          maxShadowOpacity={0.35}
-          maxWidth={pageWidth}
-          minHeight={pageHeight}
-          minWidth={pageWidth}
-          mobileScrollSupport={false}
-          onChangeState={handleChangeState}
-          onFlip={handleFlip}
-          ref={flipBookRef}
-          showCover
-          showPageCorners={false}
-          size="stretch"
-          startPage={0}
-          startZIndex={0}
-          style={{ touchAction: "none" }}
-          swipeDistance={36}
-          useMouseEvents
-          usePortrait={usePortrait}
-          width={pageWidth}
-        >
-          {pages.map((page) => (
-            <CatalogFlipBookPage
-              compact={effectiveLayoutMode === "single" || pageWidth < 420}
-              key={page.id}
-              page={page}
-            />
-          ))}
-        </HTMLFlipBook>
+            autoSize={false}
+            className="mx-auto shadow-2xl shadow-slate-950/18"
+            clickEventForward={false}
+            disableFlipByClick={false}
+            drawShadow
+            flippingTime={FLIPPING_TIME_MS}
+            height={pageHeight}
+            maxHeight={pageHeight}
+            maxShadowOpacity={0.35}
+            maxWidth={pageWidth}
+            minHeight={pageHeight}
+            minWidth={pageWidth}
+            mobileScrollSupport={false}
+            onChangeState={handleChangeState}
+            onFlip={handleFlip}
+            ref={flipBookRef}
+            showCover
+            showPageCorners={false}
+            size="stretch"
+            startPage={0}
+            startZIndex={0}
+            style={{ touchAction: "none" }}
+            swipeDistance={36}
+            useMouseEvents
+            usePortrait={usePortrait}
+            width={pageWidth}
+          >
+            {pages.map((page) => (
+              <CatalogFlipBookPage
+                compact={!isFullscreen && (effectiveLayoutMode === "single" || pageWidth < 420)}
+                key={page.id}
+                page={page}
+              />
+            ))}
+          </HTMLFlipBook>
         </div>
       </div>
     );

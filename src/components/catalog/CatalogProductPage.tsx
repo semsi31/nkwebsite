@@ -18,7 +18,7 @@ export function CatalogProductPage({ categoryName, compact = false, products }: 
       </header>
 
       <div className={`grid flex-1 auto-rows-min grid-cols-2 content-start ${compact ? "gap-2 px-3 pb-3" : "gap-3 px-5 pb-5"}`}>
-        {products.map((product, index) => (
+        {products.map((product) => (
           <article
             className={`relative flex flex-col rounded-xl border border-slate-100 bg-white/95 shadow-sm ${
               compact ? "p-2" : "p-3"
@@ -26,7 +26,7 @@ export function CatalogProductPage({ categoryName, compact = false, products }: 
             key={product.id}
           >
             <span className="absolute right-2 top-2 z-10 rounded-full bg-slate-950 px-1.5 py-0.5 text-[9px] font-black text-white">
-              {index + 1}
+              {product.displayIndex}
             </span>
             <div
               className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-gradient-to-br from-white via-slate-50 to-cyan-50 ${

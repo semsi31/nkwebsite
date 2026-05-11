@@ -10,7 +10,7 @@ type CatalogViewerProps = {
   pages: CatalogPageData[];
 };
 
-type ZoomLevel = 100 | 125 | 150;
+type ZoomLevel = 50 | 100 | 125 | 150;
 
 export function CatalogViewer({ pages }: CatalogViewerProps) {
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
@@ -108,13 +108,15 @@ export function CatalogViewer({ pages }: CatalogViewerProps) {
   }
 
   const isFullscreenMode = isFullscreen || isCssFullscreen;
+  const fullscreenLayoutClass =
+    "fixed inset-0 z-[70] flex h-[100dvh] min-h-[100dvh] flex-col overflow-hidden bg-slate-100 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+5.25rem)]";
+  const normalLayoutClass =
+    "flex min-h-[calc(100dvh-7rem)] flex-col overflow-y-auto pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:pt-6";
 
   return (
     <section
       className={`bg-gradient-to-br from-slate-100 via-white to-cyan-50 ${
-        isFullscreenMode
-          ? "fixed inset-0 z-[70] flex h-[100dvh] min-h-[100dvh] flex-col overflow-hidden bg-slate-100 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+4.75rem)]"
-          : "flex min-h-[calc(100dvh-7rem)] flex-col overflow-y-auto pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:pt-6"
+        isFullscreenMode ? fullscreenLayoutClass : normalLayoutClass
       }`}
       ref={wrapperRef}
     >

@@ -2,6 +2,7 @@ import type { Category } from "@/types/category";
 import type { Product } from "@/types/product";
 
 export type CatalogProduct = {
+  displayIndex: number;
   id: string;
   name: string;
   description: string | null;
@@ -40,21 +41,30 @@ function chunkProducts(products: CatalogProduct[], size: number): CatalogProduct
   return chunks;
 }
 
+function sortCatalogProducts(products: Product[]) {
+  return [...products].sort((firstProduct, secondProduct) => {
+    const sortOrderDifference = firstProduct.sort_order - secondProduct.sort_order;
+
+    if (sortOrderDifference !== 0) {
+      return sortOrderDifference;
+    }
+
+    const createdAtDifference =
+      new Date(firstProduct.created_at).getTime() - new Date(secondProduct.created_at).getTime();
+
+    if (createdAtDifference !== 0) {
+      return createdAtDifference;
+    }
+
+    return firstProduct.name.localeCompare(secondProduct.name, "tr");
+  });
+}
+
 export function buildCatalogPages(products: Product[], categories: Category[]): CatalogPageData[] {
-  const productsByCategory = products.reduce<Record<string, CatalogProduct[]>>((groups, product) => {
-    const productDescription = product.short_description?.trim() || product.description?.trim() || null;
+  const productsByCategory = products.reduce<Record<string, Product[]>>((groups, product) => {
     const categoryProducts = groups[product.category_id] ?? [];
 
-    groups[product.category_id] = [
-      ...categoryProducts,
-      {
-        id: product.id,
-        name: product.name,
-        description: productDescription,
-        imageUrl: product.image_url,
-        categoryName: ""
-      }
-    ];
+    groups[product.category_id] = [...categoryProducts, product];
 
     return groups;
   }, {});
@@ -62,16 +72,24 @@ export function buildCatalogPages(products: Product[], categories: Category[]): 
   const pages: CatalogPageData[] = [{ type: "cover", id: "cover" }];
 
   categories.forEach((category) => {
-    const categoryProducts = productsByCategory[category.id] ?? [];
+    const categoryProducts = sortCatalogProducts(productsByCategory[category.id] ?? []);
 
     if (categoryProducts.length === 0) {
       return;
     }
 
-    const productsWithCategoryName = categoryProducts.map((product) => ({
-      ...product,
-      categoryName: category.name
-    }));
+    const productsWithCategoryName = categoryProducts.map((product, categoryIndex) => {
+      const productDescription = product.short_description?.trim() || product.description?.trim() || null;
+
+      return {
+        categoryName: category.name,
+        description: productDescription,
+        displayIndex: categoryIndex + 1,
+        id: product.id,
+        imageUrl: product.image_url,
+        name: product.name
+      };
+    });
 
     pages.push({
       type: "category",

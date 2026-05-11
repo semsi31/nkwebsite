@@ -6,9 +6,9 @@ type CatalogControlsProps = {
   onFullscreenToggle: () => void;
   onNext: () => void;
   onPrevious: () => void;
-  onZoomChange: (zoom: 100 | 125 | 150) => void;
+  onZoomChange: (zoom: 50 | 100 | 125 | 150) => void;
   totalPages: number;
-  zoom: 100 | 125 | 150;
+  zoom: 50 | 100 | 125 | 150;
 };
 
 export function CatalogControls({
@@ -62,10 +62,10 @@ export function CatalogControls({
         <select
           className="h-10 shrink-0 rounded-full border border-slate-200 bg-white px-2 text-xs font-black text-slate-700 outline-none transition hover:border-cyan-300 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 sm:h-11 sm:px-3"
           id="catalog-mobile-zoom"
-          onChange={(event) => onZoomChange(Number(event.target.value) as 100 | 125 | 150)}
+          onChange={(event) => onZoomChange(Number(event.target.value) as 50 | 100 | 125 | 150)}
           value={zoom}
         >
-          {[100, 125, 150].map((zoomValue) => (
+          {[50, 100, 125, 150].map((zoomValue) => (
             <option key={zoomValue} value={zoomValue}>
               {zoomValue}%
             </option>
